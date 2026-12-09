@@ -44,7 +44,7 @@ const ScheduleNews = () => {
 
   const itemsPerPage = 30
 
-  // GET LOGIN INFORMATION
+ 
   const getLoginInfo = () => {
     try {
       const storedLogin = secureLocalStorage.getItem('logininfo')
@@ -60,9 +60,7 @@ const ScheduleNews = () => {
     }
   }
 
-  // =========================================
-  // FETCH SCHEDULED NEWS
-  // =========================================
+
   const fetchNews = useCallback(async () => {
     try {
       setLoading(true)
@@ -108,9 +106,7 @@ const ScheduleNews = () => {
     }
   }, [navigate])
 
-  // =========================================
-  // FETCH CATEGORIES
-  // =========================================
+
   const fetchCategories = async () => {
     try {
       const res = await fetch(
@@ -127,7 +123,7 @@ const ScheduleNews = () => {
     }
   }
 
-  // =========================================
+
   // FETCH USERS
   // =========================================
   const fetchUsers = async () => {
@@ -155,25 +151,19 @@ const ScheduleNews = () => {
     }
   }
 
-  // =========================================
-  // INITIAL LOAD
-  // =========================================
+
   useEffect(() => {
     fetchNews()
     fetchCategories()
     fetchUsers()
   }, [fetchNews])
 
-  // =========================================
-  // EDIT NEWS
-  // =========================================
+
   const handleEdit = (news) => {
     navigate(`/UpdateNews/${news._id}`)
   }
 
-  // =========================================
-  // DELETE NEWS
-  // =========================================
+
   const deleteNews = async (id) => {
     if (
       !window.confirm(
@@ -217,9 +207,7 @@ const ScheduleNews = () => {
     }
   }
 
-  // =========================================
-  // FILTER NEWS
-  // =========================================
+
   const filteredNews = newsList.filter((news) => {
     const titleMatch = (news.title || '')
       .toLowerCase()
@@ -260,9 +248,7 @@ const ScheduleNews = () => {
     )
   })
 
-  // =========================================
-  // PAGINATION
-  // =========================================
+
   const totalPages = Math.ceil(filteredNews.length / itemsPerPage)
 
   const paginatedItems = filteredNews.slice(
@@ -274,9 +260,7 @@ const ScheduleNews = () => {
     setCurrentPage(1)
   }, [searchText, selectedAuthor, selectedCategory, fromDate, toDate])
 
-  // =========================================
-  // FORMAT DATE
-  // =========================================
+
   const formatDate = (date) => {
     if (!date) return 'Schedule date not set'
 
@@ -297,9 +281,7 @@ const ScheduleNews = () => {
     })
   }
 
-  // =========================================
-  // UI
-  // =========================================
+
   return (
     <CCard className="shadow-sm border-0 rounded-4">
       <CCardHeader className="bg-dark text-white fw-bold px-4 py-3">

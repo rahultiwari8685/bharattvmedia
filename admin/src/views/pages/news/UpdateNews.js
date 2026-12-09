@@ -3,7 +3,6 @@ import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
 import setting from '../../../setting.json'
-
 import { useNavigate } from 'react-router-dom'
 
 import {
@@ -437,20 +436,7 @@ const UpdateNews = () => {
                   <CCol md={12} className="mb-2">
                     {formDataValues.videoType === '2' && (
                       <>
-                        {/* <div
-                          style={{
-                            width: '100%',
-                            height: '250px',
-                            margin: '0 auto',
-
-                            padding: '10px',
-                            borderRadius: '8px',
-                            overflowY: 'auto',
-                          }}
-                        >
-                          <label className="fw-semibold mb-2">Description</label>
-                          <EditorJSComponent data={content} onChange={setContent} />
-                        </div> */}
+                       
 
                         <style>
                           {`
@@ -460,145 +446,13 @@ const UpdateNews = () => {
                                                         `}
                         </style>
 
-                        {/* {editingNews && (
-                          <CKEditor
-                            key={editingNews._id}
-                            initData={editingNews.content}
-                            onChange={(event) => {
-                              const data = event.editor.getData()
-                              setContent(data)
-                            }}
-                            config={{
-                              height: 400,
+                       
 
-                              extraPlugins: 'font,colorbutton,justify',
-
-                              toolbar: [
-                                {
-                                  name: 'styles',
-                                  items: ['Styles', 'Format', 'Font', 'FontSize'],
-                                },
-                                {
-                                  name: 'basicstyles',
-                                  items: ['Bold', 'Italic', 'Underline', 'Strike'],
-                                },
-                                {
-                                  name: 'colors',
-                                  items: ['TextColor', 'BGColor'],
-                                },
-                                {
-                                  name: 'paragraph',
-                                  items: [
-                                    'NumberedList',
-                                    'BulletedList',
-                                    '-',
-                                    'Outdent',
-                                    'Indent',
-                                    '-',
-                                    'JustifyLeft',
-                                    'JustifyCenter',
-                                    'JustifyRight',
-                                    'JustifyBlock',
-                                  ],
-                                },
-                                {
-                                  name: 'insert',
-                                  items: ['Image', 'Table'],
-                                },
-                                {
-                                  name: 'links',
-                                  items: ['Link', 'Unlink'],
-                                },
-                                {
-                                  name: 'document',
-                                  items: ['Source'],
-                                },
-                              ],
-
-                              font_names:
-                                'Arial/Arial, Helvetica, sans-serif;' +
-                                'Times New Roman/Times New Roman, Times, serif;' +
-                                'Verdana/Verdana, Geneva, sans-serif;' +
-                                'Tahoma/Tahoma, Geneva, sans-serif;' +
-                                'Georgia/Georgia, serif;',
-
-                              fontSize_sizes:
-                                '8/8px;10/10px;12/12px;14/14px;16/16px;18/18px;20/20px;24/24px;28/28px;36/36px;48/48px;72/72px',
-                            }}
-                          />
-                        )} */}
-
-                        {/* {editingNews && (
-                          <CKEditor
-                            key={editingNews._id}
-                            editorUrl="https://cdn.ckeditor.com/4.22.1/full/ckeditor.js"
-                            initData={content}
-                            onChange={(event) => {
-                              const html = event.editor.getData()
-
-                              setContent(html)
-
-                              setValue('description', html, {
-                                shouldValidate: true,
-                                shouldDirty: true,
-                              })
-                            }}
-                            config={{
-                              versionCheck: false,
-                              height: 400,
-                              allowedContent: true,
-                              autoParagraph: false,
-                              removePlugins: 'resize,elementspath',
-                              extraPlugins: 'font,colorbutton,justify',
-                              disableNativeSpellChecker: false,
-                              toolbarCanCollapse: false,
-
-                              toolbar: [
-                                {
-                                  name: 'styles',
-                                  items: ['Styles', 'Format', 'Font', 'FontSize'],
-                                },
-                                {
-                                  name: 'basicstyles',
-                                  items: ['Bold', 'Italic', 'Underline', 'Strike'],
-                                },
-                                {
-                                  name: 'colors',
-                                  items: ['TextColor', 'BGColor'],
-                                },
-                                {
-                                  name: 'paragraph',
-                                  items: [
-                                    'NumberedList',
-                                    'BulletedList',
-                                    'Outdent',
-                                    'Indent',
-                                    'JustifyLeft',
-                                    'JustifyCenter',
-                                    'JustifyRight',
-                                    'JustifyBlock',
-                                  ],
-                                },
-                                {
-                                  name: 'insert',
-                                  items: ['Image', 'Table'],
-                                },
-                                {
-                                  name: 'links',
-                                  items: ['Link', 'Unlink'],
-                                },
-                                {
-                                  name: 'document',
-                                  items: ['Source'],
-                                },
-                              ],
-                            }}
-                          />
-                        )} */}
+                       
 
                         {editingNews && (
                           <Editor
-                            apiKey="okwya9fvn8y65h8ufs9cpsvbv2a4yo789vbfvbfr3rkfjp32"
+                            apiKey="njq480qrrd5fytdxcyod7a83bqukmrkq7qd91z150vdsx4bu"
                             value={content}
                             onEditorChange={(newValue) => {
                               setContent(newValue)

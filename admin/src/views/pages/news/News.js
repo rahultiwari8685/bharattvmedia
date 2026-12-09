@@ -411,51 +411,9 @@ const News = () => {
                 </CCol>
               </CRow>
 
-              {/* <CRow>
-                <CCol md={12}>
-                  <p className="mb-2 ">Select Categories</p>
-                  <CDropdown>
-                    <CDropdownToggle color="secondary">
-                      {formDataValues.categories.length > 0
-                        ? categoriesList
-                            .filter((cat) => formDataValues.categories.includes(cat._id))
-                            .map((cat) => cat.name)
-                            .join(', ')
-                        : 'Select Categories'}
-                    </CDropdownToggle>
-                    <CDropdownMenu>
-                      {categoriesList.map((cat) => {
-                        const isSelected = formDataValues.categories.includes(cat._id)
-                        return (
-                          <CDropdownItem key={cat._id}>
-                            <CFormCheck
-                              id={`cat-${cat._id}`}
-                              label={cat.name}
-                              checked={isSelected}
-                              onChange={() => toggleCategory(cat._id)}
-                            />
-                          </CDropdownItem>
-                        )
-                      })}
-                    </CDropdownMenu>
-                  </CDropdown>
-                </CCol>
-              </CRow> */}
+             
 
               <CRow className="mb-3 mt-2">
-                {/* <CCol md={6}>
-                  <CFormSelect
-                    label="Type"
-                    {...register('type')}
-                    value={formDataValues.type}
-                    onChange={(e) => setValue('type', e.target.value)}
-                  >
-                    <option value="">Select Type</option>
-                    <option value="1">Published</option>
-                    <option value="2">Draft</option>
-                  </CFormSelect>
-                  {errors.type && <small className="text-danger">{errors.type.message}</small>}
-                </CCol> */}
 
                 <CCol md={6}>
                   <CFormSelect
@@ -496,20 +454,7 @@ const News = () => {
                   <CCol md={12} className="mb-2">
                     {formDataValues.videoType === '2' && (
                       <>
-                        {/* <div
-                          style={{
-                            width: '100%',
-                            height: '250px',
-                            margin: '0 auto',
-
-                            padding: '10px',
-                            borderRadius: '8px',
-                            overflowY: 'auto',
-                          }}
-                        >
-                          <label className="fw-semibold mb-2">Description</label>
-                          <EditorJSComponent data={content} onChange={setContent} />
-                        </div> */}
+                       
 
                         <style>
                           {`
@@ -519,150 +464,9 @@ const News = () => {
                                 `}
                         </style>
 
-                        {/* <CKEditor
-                          editorUrl="https://cdn.ckeditor.com/4.22.1/full/ckeditor.js"
-                          initData={content}
-                          onChange={(event) => {
-                            const html = event.editor.getData()
-
-                            setContent(html)
-
-                            setValue('description', html, {
-                              shouldValidate: true,
-                              shouldDirty: true,
-                            })
-                          }}
-                          config={{
-                            versionCheck: false,
-                            height: 400,
-                            allowedContent: true,
-                            autoParagraph: false,
-                            removePlugins: 'resize,elementspath',
-                            extraPlugins: 'font,colorbutton,justify',
-                            disableNativeSpellChecker: false,
-                            toolbarCanCollapse: false,
-
-                            toolbar: [
-                              {
-                                name: 'styles',
-                                items: ['Styles', 'Format', 'Font', 'FontSize'],
-                              },
-                              {
-                                name: 'basicstyles',
-                                items: ['Bold', 'Italic', 'Underline', 'Strike'],
-                              },
-                              {
-                                name: 'paragraph',
-                                items: [
-                                  'NumberedList',
-                                  'BulletedList',
-                                  'JustifyLeft',
-                                  'JustifyCenter',
-                                  'JustifyRight',
-                                ],
-                              },
-                              {
-                                name: 'insert',
-                                items: ['Image', 'Table'],
-                              },
-                              {
-                                name: 'links',
-                                items: ['Link', 'Unlink'],
-                              },
-                            ],
-                          }}
-                        /> */}
-
-                        {/* <CKEditor
-                          editorUrl="https://cdn.ckeditor.com/4.22.1/full/ckeditor.js"
-                          initData={content}
-                          onChange={(event) => {
-                            const html = event.editor.getData()
-
-                            setContent(html)
-
-                            setValue('description', html, {
-                              shouldValidate: true,
-                              shouldDirty: true,
-                            })
-                          }}
-                          config={{
-                            versionCheck: false,
-                            height: 500,
-                            allowedContent: true,
-
-                            uploadUrl: `${setting.api}/api/upload/ckeditor`,
-                            filebrowserUploadUrl: `${setting.api}/api/upload/ckeditor`,
-                            filebrowserUploadMethod: 'form',
-
-                            toolbar: [
-                              {
-                                name: 'clipboard',
-                                items: [
-                                  'Undo',
-                                  'Redo',
-                                  'Cut',
-                                  'Copy',
-                                  'Paste',
-                                  'PasteText',
-                                  'PasteFromWord',
-                                ],
-                              },
-                              {
-                                name: 'styles',
-                                items: ['Format', 'Font', 'FontSize'],
-                              },
-                              {
-                                name: 'basicstyles',
-                                items: [
-                                  'Bold',
-                                  'Italic',
-                                  'Underline',
-                                  'Strike',
-                                  'Subscript',
-                                  'Superscript',
-                                  'RemoveFormat',
-                                ],
-                              },
-                              {
-                                name: 'paragraph',
-                                items: [
-                                  'NumberedList',
-                                  'BulletedList',
-                                  'Outdent',
-                                  'Indent',
-                                  'Blockquote',
-                                  'JustifyLeft',
-                                  'JustifyCenter',
-                                  'JustifyRight',
-                                  'JustifyBlock',
-                                ],
-                              },
-                              {
-                                name: 'insert',
-                                items: [
-                                  'UploadImage',
-                                  'Image',
-                                  'Table',
-                                  'HorizontalRule',
-                                  'SpecialChar',
-                                ],
-                              },
-                              {
-                                name: 'links',
-                                items: ['Link', 'Unlink', 'Anchor'],
-                              },
-                              {
-                                name: 'document',
-                                items: ['Source', 'Maximize'],
-                              },
-                            ],
-                          }}
-                        
-                        /> */}
 
                         <Editor
-                          apiKey="okwya9fvn8y65h8ufs9cpsvbv2a4yo789vbfvbfr3rkfjp32"
+                          apiKey="njq480qrrd5fytdxcyod7a83bqukmrkq7qd91z150vdsx4bu"
                           value={content}
                           onEditorChange={(newValue) => {
                             setContent(newValue)
@@ -752,17 +556,7 @@ const News = () => {
               {draftSaved && <p className="text-success small mt-3">Draft auto-saved</p>}
 
               <div className="d-flex justify-content-end mt-4">
-                {/* <CButton
-                  color="primary"
-                  type="button"
-                  disabled={loading}
-                  onClick={() => {
-                    setValue('type', '1')
-                    handleSubmit(saveNews)()
-                  }}
-                >
-                  {loading ? 'Saving...' : 'Publish'}
-                </CButton> */}
+              
 
                 <div className="d-flex gap-2 justify-content-end">
                   <CButton
