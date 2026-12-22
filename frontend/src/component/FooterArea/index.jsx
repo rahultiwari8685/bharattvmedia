@@ -1,248 +1,342 @@
+
 import React, { useState, useEffect } from "react";
-import ProtoTypes from "prop-types";
+import PropTypes from "prop-types";
 import { Link } from "react-router-dom";
 import FooterCopyright from "../FooterCopyright";
-import FooterMoreNews from "../FooterMoreNews";
-import TwitterFeed from "../TwitterFeed";
+import FooterNewsCategories from "../FooterNewsCategories";
 import FontAwesome from "../uiStyle/FontAwesome";
 
-// import flogo from "../../assets/img/Bharat_Logo.png";
-import FooterNewsCategories from "../FooterNewsCategories";
+import "./FooterArea.css";
 
-const FooterArea = ({ className }) => {
-  const [email, setEmail] = useState("");
+const API_URL = "https://api.hindustantvlive.com";
+
+const quickLinks = [
+  { name: "Home", path: "/" },
+  { name: "About Us", path: "/about" },
+  { name: "Contact Us", path: "/contact" },
+  { name: "Career", path: "/career" },
+  { name: "Privacy Policy", path: "/privacy-policy" },
+  { name: "Terms & Conditions", path: "/terms-and-conditions" },
+];
+
+const getValidUrl = (value) => {
+  if (!value) return null;
+
+  try {
+    const url = new URL(value);
+
+    return ["http:", "https:"].includes(url.protocol)
+      ? url.href
+      : null;
+  } catch {
+    return null;
+  }
+};
+
+const getImageUrl = (image) => {
+  if (!image) return null;
+
+  if (/^https?:\/\//i.test(image)) {
+    return getValidUrl(image);
+  }
+
+  if (image.startsWith("/uploads/")) {
+    return `${API_URL}${image}`;
+  }
+
+  if (image.startsWith("uploads/")) {
+    return `${API_URL}/${image}`;
+  }
+
+  return `${API_URL}/uploads/images/${encodeURIComponent(image)}`;
+};
+
+const FooterArea = ({ className, onSubscribe }) => {
   const [siteSetting, setSiteSetting] = useState(null);
-
-  const submitHandler = (e) => {
-    e.preventDefault();
-    setEmail("");
-  };
+  const [email, setEmail] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [message, setMessage] = useState("");
+  const [subscribeError, setSubscribeError] = useState(false);
 
   useEffect(() => {
+    const controller = new AbortController();
+
+    const getSiteSetting = async () => {
+      try {
+        const res = await fetch(
+          `${API_URL}/api/site-settings`,
+          {
+            signal: controller.signal,
+          }
+        );
+
+        if (!res.ok) {
+          throw new Error("Unable to fetch site settings");
+        }
+
+        const result = await res.json();
+
+        if (result.success) {
+          setSiteSetting(result.data);
+        }
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          console.error("Footer settings error:", error);
+        }
+      }
+    };
+
     getSiteSetting();
+
+    return () => controller.abort();
   }, []);
 
-  const getSiteSetting = async () => {
+  const submitHandler = async (e) => {
+    e.preventDefault();
+
+    if (!email.trim() || !onSubscribe || submitting) {
+      return;
+    }
+
     try {
-      const res = await fetch(
-        "https://api.hindustantvlive.com/api/site-settings",
-      );
+      setSubmitting(true);
+      setMessage("");
+      setSubscribeError(false);
 
-      const result = await res.json();
+      await onSubscribe(email.trim());
 
-      if (result.success) {
-        setSiteSetting(result.data);
-      }
-    } catch (err) {
-      console.log(err);
+      setMessage("Thank you for subscribing!");
+      setEmail("");
+    } catch {
+      setSubscribeError(true);
+      setMessage("Unable to subscribe. Please try again.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
+  const siteName =
+    siteSetting?.siteName || "Hindustan TV Live";
+
+  const footerLogo = getImageUrl(
+    siteSetting?.footerLogo || siteSetting?.headerLogo
+  );
+
+  const socialLinks = [
+    {
+      name: "Facebook",
+      icon: "facebook-f",
+      url: getValidUrl(siteSetting?.facebook),
+      className: "facebook",
+    },
+    {
+      name: "Twitter",
+      icon: "twitter",
+      url: getValidUrl(siteSetting?.twitter),
+      className: "twitter",
+    },
+    {
+      name: "YouTube",
+      icon: "youtube-play",
+      url: getValidUrl(siteSetting?.youtube),
+      className: "youtube",
+    },
+    {
+      name: "Instagram",
+      icon: "instagram",
+      url: getValidUrl(siteSetting?.instagram),
+      className: "instagram",
+    },
+  ].filter((item) => item.url);
+
   return (
-    <div className={`footer footer_area1 ${className ? className : ""}`}>
+    <footer
+      className={`footer footer_area1 professional-footer ${
+        className || ""
+      }`}
+    >
       <div className="container">
-        <div className="cta">
+        <div className="professional-footer-main">
           <div className="row">
-            <div className="col-md-6 align-self-center">
-              <div className="footer_logo logo">
-                <Link to="/">
-                  {siteSetting?.footerLogo && (
+
+            {/* Brand Information */}
+            <div className="col-lg-4 col-md-6">
+              <div className="professional-footer-widget">
+
+                <Link
+                  to="/"
+                  className="professional-footer-logo"
+                  aria-label={siteName}
+                >
+                  {footerLogo ? (
                     <img
-                      src={`https://api.hindustantvlive.com/uploads/images/${siteSetting.footerLogo}`}
-                      alt={siteSetting.siteName}
-                      style={{
-                        width: "220px",
-                        height: "150px",
-                        objectFit: "contain",
-                      }}
+                      src={footerLogo}
+                      alt={siteName}
+                      loading="lazy"
                     />
+                  ) : (
+                    <span className="footer-brand-name">
+                      {siteName}
+                    </span>
                   )}
                 </Link>
+
+                <p className="footer-description">
+                  Stay informed with the latest news, breaking
+                  updates, politics, business, entertainment,
+                  sports and stories that matter to you.
+                </p>
+
+                {/* Social Media */}
+                {socialLinks.length > 0 && (
+                  <>
+                    <h5 className="footer-social-heading">
+                      Follow Us
+                    </h5>
+
+                    <ul className="professional-social-links">
+                      {socialLinks.map((social) => (
+                        <li key={social.name}>
+                          <a
+                            href={social.url}
+                            className={social.className}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={social.name}
+                            title={social.name}
+                          >
+                            <FontAwesome name={social.icon} />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+
               </div>
-              <div className="social2">
-                <ul className="inline">
-                  <li>
-                    <a
-                      href={siteSetting?.twitter}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <FontAwesome name="twitter" />
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href={siteSetting?.facebook}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <FontAwesome name="facebook-f" />
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href={siteSetting?.youtube}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <FontAwesome name="youtube-play" />
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href={siteSetting?.instagram}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <FontAwesome name="instagram" />
-                    </a>
-                  </li>
+            </div>
+
+            {/* News Categories */}
+            <div className="col-lg-3 col-md-6 col-6">
+              <div className="professional-footer-widget footer-categories">
+                <FooterNewsCategories />
+              </div>
+            </div>
+
+            {/* Quick Links */}
+            <div className="col-lg-2 col-md-6 col-6">
+              <div className="professional-footer-widget">
+
+                <h4 className="professional-footer-title">
+                  Quick Links
+                </h4>
+
+                <ul className="professional-footer-links">
+                  {quickLinks.map((item) => (
+                    <li key={item.path}>
+                      <Link to={item.path}>
+                        {item.name}
+                      </Link>
+                    </li>
+                  ))}
                 </ul>
+
               </div>
             </div>
-            <div className="col-md-6 col-lg-4 offset-lg-2 align-self-center">
-              <div className="signup_form">
-                <form onSubmit={submitHandler}>
-                  <input
-                    onChange={(e) => setEmail(e.target.value)}
-                    value={email}
-                    className="signup"
-                    type="email"
-                    placeholder="Your email address"
-                  />
-                  <button type="submit" className="cbtn">
-                    sign up
-                  </button>
-                </form>
-                <p>We hate spam as much as you do</p>
+
+            {/* Stay Connected */}
+            <div className="col-lg-3 col-md-6">
+              <div className="professional-footer-widget">
+
+                <h4 className="professional-footer-title">
+                  Stay Connected
+                </h4>
+
+                {onSubscribe ? (
+                  <>
+                    <p className="footer-description">
+                      Subscribe to receive the latest news
+                      and important updates.
+                    </p>
+
+                    <form
+                      className="professional-newsletter"
+                      onSubmit={submitHandler}
+                    >
+                      <input
+                        type="email"
+                        placeholder="Enter your email"
+                        aria-label="Email address"
+                        value={email}
+                        onChange={(e) =>
+                          setEmail(e.target.value)
+                        }
+                        required
+                      />
+
+                      <button
+                        type="submit"
+                        disabled={submitting}
+                      >
+                        {submitting
+                          ? "Subscribing..."
+                          : "Subscribe"}
+                      </button>
+                    </form>
+
+                    {message && (
+                      <p
+                        role="status"
+                        className={`newsletter-message ${
+                          subscribeError ? "error" : ""
+                        }`}
+                      >
+                        {message}
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <p className="footer-description">
+                      Follow Hindustan TV Live for the latest
+                      headlines, exclusive reports and breaking
+                      news updates.
+                    </p>
+
+                    {socialLinks.map((social) => (
+                      <a
+                        key={social.name}
+                        href={social.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="footer-connect-link"
+                      >
+                        <FontAwesome name={social.icon} />
+                        <span>{social.name}</span>
+                        <FontAwesome name="angle-right" />
+                      </a>
+                    ))}
+                  </>
+                )}
+
               </div>
             </div>
+
           </div>
         </div>
-        {/* <div className="border_white" />
-        <div className="space-40" /> */}
-        {/* <div className="row justify-content-center">
-          <div className="col-lg-8">
-            <div className="row">
-              <div className="col-sm-6 col-lg">
-                <div className="single_footer_nav border_white_right">
-                  <FooterNewsCategories />
-                </div>
-              </div>
-              <div className="col-sm-6 col-lg">
-                <div className="single_footer_nav">
-                  <h3 className="widget-title2">Living</h3>
-                  <div className="row">
-                    <div className="col-lg-6">
-                      <ul>
-                        <li>
-                          <Link to="/">Crossword</Link>
-                        </li>
-                        <li>
-                          <Link to="/">Food</Link>
-                        </li>
-                        <li>
-                          <Link to="/">Automobiles</Link>
-                        </li>
-                        <li>
-                          <Link to="/">Education</Link>
-                        </li>
-                        <li>
-                          <Link to="/">Health</Link>
-                        </li>
-                        <li>
-                          <Link to="/">Magazine</Link>
-                        </li>
-                        <li>
-                          <Link to="/">Weddings</Link>
-                        </li>
-                      </ul>
-                    </div>
-                    <div className="col-lg-6">
-                      <ul>
-                        <li>
-                          <Link to="/">Classifieds</Link>
-                        </li>
-                        <li>
-                          <Link to="/">Photographies</Link>
-                        </li>
-                        <li>
-                          <Link to="/">NYT Store</Link>
-                        </li>
-                        <li>
-                          <Link to="/">Journalisms</Link>
-                        </li>
-                        <li>
-                          <Link to="/">Public Editor</Link>
-                        </li>
-                        <li>
-                          <Link to="/">Tools & Services</Link>
-                        </li>
-                        <li>
-                          <Link to="/">My Account</Link>
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="space-40" />
-            <div className="border_white" />
-            <div className="space-40" />
-            <div className="row">
-              <div className="col-sm-6 col-lg-5">
-                <div className="single_footer_nav border_white_right">
-                  <h3 className="widget-title2">Opinion</h3>
-                  <div className="row">
-                    <div className="col-lg-6">
-                      <ul>
-                        <li>
-                          <Link to="/">Today’s Opinion</Link>
-                        </li>
-                        <li>
-                          <Link to="/">Op-Ed Contributing</Link>
-                        </li>
-                        <li>
-                          <Link to="/">Contributing Writers</Link>
-                        </li>
-                        <li>
-                          <Link to="/">Business News</Link>
-                        </li>
-                        <li>
-                          <Link to="/">Collections</Link>
-                        </li>
-                        <li>
-                          <Link to="/">Today’s Paper</Link>
-                        </li>
-                        <li>
-                          <Link to="/">Saturday Review</Link>
-                        </li>
-                        <li>
-                          <Link to="/">Product Review</Link>
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="col-sm-6 col-lg-7">
-                <TwitterFeed />
-              </div>
-            </div>
-          </div>
-          <div className="col-lg-4">
-            <FooterMoreNews />
-          </div>
-        </div> */}
       </div>
-      <FooterCopyright />
-    </div>
+
+      {/* Copyright Section */}
+      <div className="professional-footer-bottom">
+        <FooterCopyright />
+      </div>
+    </footer>
   );
 };
 
-export default FooterArea;
-
 FooterArea.propTypes = {
-  className: ProtoTypes.string,
+  className: PropTypes.string,
+  onSubscribe: PropTypes.func,
 };
+
+export default FooterArea;
