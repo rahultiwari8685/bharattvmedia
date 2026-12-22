@@ -1,9 +1,1108 @@
+// import axios from "axios";
+// import mongoose from "mongoose";
+// import News from "../models/News.js";
+
+// import { sendNotification } from "../services/sendNotification.js";
+// import NotificationToken from "../models/NotificationToken.js";
+
+// export const createNews = async (req, res) => {
+//   try {
+//     const {
+//       title,
+//       sub_title,
+//       video_type,
+//       youtube_url,
+//       content,
+//       slug,
+//       type,
+//       scheduledAt,
+//     } = req.body;
+
+//     let categories = [];
+
+//     try {
+//       categories = JSON.parse(req.body.categories || "[]");
+//     } catch (err) {
+//       categories = [];
+//     }
+
+//     categories = categories.map((id) => new mongoose.Types.ObjectId(id));
+
+//   const scheduledDate = scheduledAt
+//   ? new Date(scheduledAt)
+//   : null;
+
+// if (scheduledAt && isNaN(scheduledDate.getTime())) {
+//   return res.status(400).json({
+//     status: false,
+//     message: 'Invalid schedule date and time',
+//   });
+// }
+
+
+//     const existingNews = await News.findOne({
+//       title: title.trim(),
+//       author: req.body.author,
+//       type: 1,
+//     });
+
+//     if (existingNews) {
+//       return res.status(400).json({
+//         status: false,
+//         message: "News already exists",
+//       });
+//     }
+
+//     if (slug) {
+//       const existingSlug = await News.findOne({
+//         slug: slug.trim(),
+//       });
+
+//       if (existingSlug) {
+//         return res.status(400).json({
+//           status: false,
+//           message: "Slug already exists",
+//         });
+//       }
+//     }
+
+//     const createdNews = await News.create({
+//       title,
+//       subtitle: sub_title,
+
+//       author: req.body.author,
+
+//       categories,
+//       ...(req.body.slug && req.body.slug.trim()
+//         ? { slug: req.body.slug.trim() }
+//         : {}),
+//       videoType: video_type,
+
+//       youtubeUrl: youtube_url || "",
+
+//       content: content || "",
+
+//       type: Number(type),
+
+//       scheduledAt: scheduledDate,
+
+//       isScheduled: Number(type) === 3,
+
+//       thumbnail: req.file?.filename || "",
+//     });
+
+//     // Send Push Notification only when Published
+
+//     if (Number(createdNews.type) === 1) {
+//       console.log("=================================");
+//       console.log("Sending Push Notification...");
+//       console.log("News:", createdNews.title);
+
+//       const tokens = await NotificationToken.find();
+
+//       console.log("Total Tokens:", tokens.length);
+
+//       if (tokens.length > 0) {
+//         await sendNotification(
+//           tokens.map((item) => item.token),
+//           createdNews,
+//         );
+
+//         console.log("✅ Push Notification Sent");
+//       } else {
+//         console.log("❌ No Device Tokens Found");
+//       }
+
+//       console.log("=================================");
+//     }
+
+//     // populate author after create
+//     const news = await News.findById(createdNews._id)
+//       .populate("author", "name email")
+//       .populate("categories", "name");
+
+//     return res.status(201).json({
+//       status: true,
+//       message: "News created successfully",
+//       data: news,
+//     });
+//   } catch (error) {
+//     console.error("Create News Error:", error);
+
+//     if (error.code === 11000) {
+//       return res.status(400).json({
+//         status: false,
+//         message: "News already exists",
+//       });
+//     }
+
+//     return res.status(500).json({
+//       status: false,
+//       message: error.message,
+//     });
+//   }
+// };
+
+// export const getNews = async (req, res) => {
+//   try {
+//     const { page = 1, limit } = req.query;
+
+//     const query = {
+//       type: 1, // Published News
+//     };
+
+//     let newsQuery = News.find(query)
+//       .populate("author", "name email")
+//       .populate("categories", "name slug")
+//       .sort({ createdAt: -1 });
+
+//     // Apply pagination only if limit is provided
+//     if (limit) {
+//       const pageNumber = parseInt(page);
+//       const limitNumber = parseInt(limit);
+
+//       newsQuery = newsQuery
+//         .skip((pageNumber - 1) * limitNumber)
+//         .limit(limitNumber);
+//     }
+
+//     const news = await newsQuery;
+
+//     const total = await News.countDocuments(query);
+
+//     return res.status(200).json({
+//       status: true,
+//       total,
+//       totalPages: limit ? Math.ceil(total / parseInt(limit)) : 1,
+//       data: news,
+//     });
+//   } catch (error) {
+//     return res.status(500).json({
+//       status: false,
+//       message: error.message,
+//     });
+//   }
+// };
+
+// export const getAllDraftNews = async (req, res) => {
+//   try {
+//     const { page = 1, limit = 10, author } = req.query;
+
+//     const query = {
+//       type: 2, // Draft News
+//     };
+
+//     // Optional: filter drafts by author
+//     if (author) {
+//       if (!mongoose.Types.ObjectId.isValid(author)) {
+//         return res.status(400).json({
+//           status: false,
+//           message: "Invalid author ID",
+//         });
+//       }
+
+//       query.author = author;
+//     }
+
+//     const pageNumber = parseInt(page);
+//     const limitNumber = parseInt(limit);
+//     const skip = (pageNumber - 1) * limitNumber;
+
+//     const news = await News.find(query)
+//       .populate("author", "name email profileImage")
+//       .populate("categories", "name slug")
+//       .sort({ updatedAt: -1 })
+//       .skip(skip)
+//       .limit(limitNumber);
+
+//     const total = await News.countDocuments(query);
+
+//     return res.status(200).json({
+//       status: true,
+//       total,
+//       page: pageNumber,
+//       limit: limitNumber,
+//       totalPages: Math.ceil(total / limitNumber),
+//       data: news,
+//     });
+//   } catch (error) {
+//     console.error("Get All Draft News Error:", error);
+
+//     return res.status(500).json({
+//       status: false,
+//       message: error.message,
+//     });
+//   }
+// };
+
+// export const getAllScheduledNews = async (req, res) => {
+//   try {
+//     const { page = 1, limit = 10, author, fromDate, toDate } = req.query;
+
+//     const pageNumber = Math.max(1, parseInt(page) || 1);
+//     const limitNumber = Math.max(1, parseInt(limit) || 10);
+
+//     const query = {
+//       type: 3,
+//       isScheduled: true,
+//     };
+
+//     // Filter by author
+//     if (author && mongoose.Types.ObjectId.isValid(author)) {
+//       query.author = author;
+//     }
+
+//     // Filter by scheduled date
+//     if (fromDate || toDate) {
+//       query.scheduledAt = {};
+
+//       if (fromDate) {
+//         query.scheduledAt.$gte = new Date(fromDate);
+//       }
+
+//       if (toDate) {
+//         const endDate = new Date(toDate);
+//         endDate.setHours(23, 59, 59, 999);
+//         query.scheduledAt.$lte = endDate;
+//       }
+//     }
+
+//     const skip = (pageNumber - 1) * limitNumber;
+
+//     const [news, total] = await Promise.all([
+//       News.find(query)
+//         .populate("author", "name email profileImage")
+//         .populate("categories", "name slug")
+//         .sort({ scheduledAt: 1 })
+//         .skip(skip)
+//         .limit(limitNumber),
+
+//       News.countDocuments(query),
+//     ]);
+
+//     return res.status(200).json({
+//       status: true,
+//       message: "Scheduled news fetched successfully",
+//       total,
+//       page: pageNumber,
+//       limit: limitNumber,
+//       totalPages: Math.ceil(total / limitNumber),
+//       data: news,
+//     });
+//   } catch (error) {
+//     console.error("Get Scheduled News Error:", error);
+
+//     return res.status(500).json({
+//       status: false,
+//       message: error.message,
+//     });
+//   }
+// };
+
+
+// export const getScheduledNewsById = async (req, res) => {
+//   try {
+//     const { id } = req.params;
+
+//     if (!mongoose.Types.ObjectId.isValid(id)) {
+//       return res.status(400).json({
+//         status: false,
+//         message: "Invalid news ID",
+//       });
+//     }
+
+//     const news = await News.findOne({
+//       _id: id,
+//       type: 3,
+//       isScheduled: true,
+//     })
+//       .populate("author", "name email profileImage")
+//       .populate("categories", "name slug");
+
+//     if (!news) {
+//       return res.status(404).json({
+//         status: false,
+//         message: "Scheduled news not found",
+//       });
+//     }
+
+//     return res.status(200).json({
+//       status: true,
+//       message: "Scheduled news fetched successfully",
+//       data: news,
+//     });
+//   } catch (error) {
+//     console.error("Get Scheduled News By ID Error:", error);
+
+//     return res.status(500).json({
+//       status: false,
+//       message: error.message,
+//     });
+//   }
+// };
+
+// export const getAllNewsByCategory = async (req, res) => {
+//   try {
+//     const { categoryId } = req.params;
+//     const { page = 1, limit = 6 } = req.query;
+
+//     if (!mongoose.Types.ObjectId.isValid(categoryId)) {
+//       return res.status(400).json({
+//         status: false,
+//         message: "Invalid category ID",
+//       });
+//     }
+
+//     const skip = (page - 1) * limit;
+
+//     const news = await News.find({
+//       categories: { $in: [categoryId] },
+//       type: 1, // ✅ Only published news
+//     })
+//       .populate("categories", "name slug _id")
+//       .sort({ createdAt: -1 })
+//       .skip(skip)
+//       .limit(parseInt(limit));
+
+//     const total = await News.countDocuments({
+//       categories: { $in: [categoryId] },
+//       type: 1, // ✅ Only published news
+//     });
+
+//     return res.status(200).json({
+//       status: true,
+//       totalPages: Math.ceil(total / limit),
+//       total,
+//       data: news,
+//     });
+//   } catch (error) {
+//     console.error("Get News By Category Error:", error);
+
+//     return res.status(500).json({
+//       status: false,
+//       message: error.message,
+//     });
+//   }
+// };
+
+
+// export const getNewsBySlug = async (req, res) => {
+//   try {
+//     const oldSlug = req.params.slug;
+
+//     // Permanent redirects for changed old slugs
+//     const slugRedirects = {
+//       "-2": "haryana-ko-mili-badi-jimmedari-cpa-zone-2-ki-karegi-mezbani",
+
+//       30: "sapa-ko-bada-jhatka-30-padadhikariyon-ne-thama-subhaspa-ka-daman",
+
+//       sc: "lakhimpur-hinsa-case-mein-dheeme-trial-par-sc-sakht-ashish-mishra-mamle-mein-mangi-nayi-report",
+
+//       "up--": "up-mein-congress-spa-ka-hoga-safaya-keshav",
+//     };
+
+//     // If old slug exists, redirect to new slug
+//     if (slugRedirects[oldSlug]) {
+//       const newSlug = slugRedirects[oldSlug];
+
+//       return res.redirect(301, `/news/${newSlug}`);
+//     }
+
+//     const news = await News.findOne({
+//       slug: oldSlug,
+//     })
+//       .populate("author", "name email profileImage")
+//       .populate("categories", "name slug _id");
+
+//     if (!news) {
+//       return res.status(404).json({
+//         status: false,
+//         message: "News not found",
+//       });
+//     }
+
+//     return res.status(200).json({
+//       status: true,
+//       data: news,
+//     });
+//   } catch (error) {
+//     console.error("Get News By Slug Error:", error);
+
+//     return res.status(500).json({
+//       status: false,
+//       message: error.message,
+//     });
+//   }
+// };
+
+// export const getNewsById = async (req, res) => {
+//   try {
+//     const { id } = req.params;
+
+//     const news = await News.findById(id).populate("categories", "name slug");
+
+//     if (!news) {
+//       return res.status(404).json({
+//         status: false,
+//         message: "News not found",
+//       });
+//     }
+
+//     return res.status(200).json({
+//       status: true,
+//       data: news,
+//     });
+//   } catch (error) {
+//     return res.status(500).json({
+//       status: false,
+//       message: error.message,
+//     });
+//   }
+// };
+
+// export const updateNews = async (req, res) => {
+//   try {
+//     const {
+//       id,
+//       title,
+//       sub_title,
+//       video_type,
+//       youtube_url,
+//       content,
+//       slug,
+//       type,
+//       scheduledAt,
+//     } = req.body;
+
+//     // ✅ SAFE PARSE
+//     let categories = [];
+//     try {
+//       categories = JSON.parse(req.body.categories || "[]");
+//     } catch (err) {
+//       categories = [];
+//     }
+
+//     // ✅ CONVERT TO OBJECTID
+//     categories = categories.map((id) => new mongoose.Types.ObjectId(id));
+
+//     const existingNews = await News.findOne({
+//       title: title.trim(),
+//       author: req.body.author,
+//       _id: { $ne: id },
+//       type: 1,
+//     });
+
+//     if (existingNews) {
+//       return res.status(400).json({
+//         status: false,
+//         message: "News already exists",
+//       });
+//     }
+
+//     const updateData = {
+//       title,
+//       subtitle: sub_title,
+//       categories,
+//       videoType: video_type,
+//       ...(slug && slug.trim() ? { slug: slug.trim() } : {}),
+//       youtubeUrl: youtube_url || "",
+
+//       // ✅ update content
+//       content: content || "",
+//   scheduledAt: scheduledAt ? new Date(scheduledAt) : null,
+//       isScheduled: Number(type) === 3,
+
+//       // ✅ publish draft
+//       type: Number(type),
+//     };
+
+//     if (req.file) {
+//       updateData.thumbnail = req.file.filename;
+//     }
+
+//     if (slug) {
+//       const existingSlug = await News.findOne({
+//         slug: slug.trim(),
+//         _id: { $ne: id },
+//       });
+
+//       if (existingSlug) {
+//         return res.status(400).json({
+//           status: false,
+//           message: "Slug already exists",
+//         });
+//       }
+//     }
+
+//     const updated = await News.findByIdAndUpdate(id, updateData, {
+//       new: true,
+//     });
+
+//     // =============================
+//     // Send Push Notification
+//     // =============================
+
+//     if (Number(updated.type) === 1) {
+//       console.log("================================");
+//       console.log("Sending Notification...");
+//       console.log("News:", updated.title);
+
+//       const tokens = await NotificationToken.find().select("token");
+
+//       console.log("Total Tokens:", tokens.length);
+
+//       if (tokens.length > 0) {
+//         await sendNotification(
+//           tokens.map((item) => item.token),
+//           updated,
+//         );
+
+//         console.log("✅ Notification Sent Successfully");
+//       } else {
+//         console.log("❌ No Device Tokens Found");
+//       }
+
+//       console.log("================================");
+//     }
+
+//     return res.status(200).json({
+//       status: true,
+//       message: "News updated successfully",
+//       data: updated,
+//     });
+//   } catch (error) {
+//     return res.status(500).json({
+//       status: false,
+//       message: error.message,
+//     });
+//   }
+// };
+
+// export const deleteNews = async (req, res) => {
+//   try {
+//     await News.findByIdAndDelete(req.params.id);
+
+//     return res.status(200).json({
+//       status: true,
+//       message: "News deleted successfully",
+//     });
+//   } catch (error) {
+//     return res.status(500).json({
+//       status: false,
+//       message: error.message,
+//     });
+//   }
+// };
+
+// export const getAllNewsByAuthorId = async (req, res) => {
+//   try {
+//     const { authorId } = req.params;
+
+//     const { page = 1, limit = 10 } = req.query;
+
+//     // Validate ObjectId
+//     if (!mongoose.Types.ObjectId.isValid(authorId)) {
+//       return res.status(400).json({
+//         status: false,
+//         message: "Invalid author ID",
+//       });
+//     }
+
+//     const skip = (page - 1) * limit;
+
+//     // Get News
+//     const news = await News.find({
+//       author: authorId,
+//     })
+//       .populate("author", "name email profileImage")
+//       .populate("categories", "name slug")
+//       .sort({ createdAt: -1 })
+//       .skip(skip)
+//       .limit(parseInt(limit));
+
+//     // Total Count
+//     const total = await News.countDocuments({
+//       author: authorId,
+//     });
+
+//     return res.status(200).json({
+//       status: true,
+//       totalPages: Math.ceil(total / limit),
+//       total,
+//       data: news,
+//     });
+//   } catch (error) {
+//     console.error("Get News By Author Error:", error);
+
+//     return res.status(500).json({
+//       status: false,
+//       message: error.message,
+//     });
+//   }
+// };
+
+// export const autoSaveNews = async (req, res) => {
+//   try {
+//     const { title, subtitle, categories, videoType, content, type, slug } =
+//       req.body;
+
+//     if (Number(type) === 2) {
+//       console.log("Draft auto-save: translation skipped");
+//     }
+
+//     let parsedCategories = [];
+
+//     try {
+//       parsedCategories = JSON.parse(categories || "[]");
+//     } catch (err) {
+//       parsedCategories = [];
+//     }
+
+//     parsedCategories = parsedCategories.map(
+//       (id) => new mongoose.Types.ObjectId(id),
+//     );
+
+//     let draft = await News.findOne({
+//       author: req.body.author,
+//       type: 2,
+//     }).sort({ updatedAt: -1 });
+
+//     if (slug) {
+//       const existingSlug = await News.findOne({
+//         slug: slug.trim(),
+//         _id: { $ne: draft?._id },
+//       });
+
+//       if (existingSlug) {
+//         return res.status(400).json({
+//           status: false,
+//           message: "Slug already exists",
+//         });
+//       }
+//     }
+
+//     if (draft) {
+//       draft.title = title;
+//       draft.subtitle = subtitle;
+//       if (slug && slug.trim()) {
+//         draft.slug = slug.trim();
+//       }
+//       draft.categories = parsedCategories;
+//       draft.videoType = videoType;
+
+//       draft.content =
+//         typeof content === "string" ? content : JSON.stringify(content);
+
+//       if (req.file) {
+//         draft.thumbnail = req.file.filename;
+//       }
+
+//       await draft.save();
+//     } else {
+//       draft = await News.create({
+//         title,
+//         subtitle,
+//         ...(slug && slug.trim() ? { slug: slug.trim() } : {}),
+//         categories: parsedCategories,
+//         videoType,
+//         content:
+//           typeof content === "string" ? content : JSON.stringify(content),
+//         type: 2,
+//         author: req.body.author,
+//         thumbnail: req.file?.filename || "",
+//         youtubeUrl: "",
+//       });
+//     }
+
+//     res.json({
+//       status: true,
+//       message: "Draft auto-saved",
+//       data: draft,
+//     });
+//   } catch (error) {
+//     console.error("AUTO SAVE ERROR:", error);
+
+//     res.status(500).json({
+//       status: false,
+//       message: "Auto save failed",
+//       error: error.message,
+//     });
+//   }
+// };
+
+// export const increaseView = async (req, res) => {
+//   try {
+//     const { id } = req.params;
+
+//     await News.findByIdAndUpdate(id, {
+//       $inc: { views: 1 },
+//     });
+
+//     return res.json({
+//       status: true,
+//     });
+//   } catch (error) {
+//     return res.status(500).json({
+//       status: false,
+//       message: error.message,
+//     });
+//   }
+// };
+
+// export const getTrendingNews = async (req, res) => {
+//   try {
+//     const { limit = 10 } = req.query;
+
+//     // Last 7 days
+//     const last7Days = new Date();
+//     last7Days.setDate(last7Days.getDate() - 7);
+
+//     const news = await News.find({
+//       type: 1,
+//       createdAt: { $gte: last7Days },
+//     })
+//       .populate("author", "name")
+//       .populate("categories", "name slug")
+//       .sort({
+//         views: -1,
+//         createdAt: -1,
+//       })
+//       .limit(parseInt(limit));
+
+//     return res.status(200).json({
+//       status: true,
+//       total: news.length,
+//       data: news,
+//     });
+//   } catch (error) {
+//     return res.status(500).json({
+//       status: false,
+//       message: error.message,
+//     });
+//   }
+// };
+
+// export const getPopularNews = async (req, res) => {
+//   try {
+//     const { limit = 10 } = req.query;
+
+//     const news = await News.find({
+//       type: 1,
+//     })
+//       .populate("author", "name")
+//       .populate("categories", "name slug")
+//       .sort({
+//         views: -1,
+//         createdAt: -1,
+//       })
+//       .limit(parseInt(limit));
+
+//     return res.status(200).json({
+//       status: true,
+//       total: news.length,
+//       data: news,
+//     });
+//   } catch (error) {
+//     return res.status(500).json({
+//       status: false,
+//       message: error.message,
+//     });
+//   }
+// };
+
+// export const increaseShare = async (req, res) => {
+//   try {
+//     const { id } = req.params;
+
+//     await News.findByIdAndUpdate(id, {
+//       $inc: {
+//         shares: 1,
+//       },
+//     });
+
+//     return res.json({
+//       status: true,
+//       message: "Share updated",
+//     });
+//   } catch (error) {
+//     return res.status(500).json({
+//       status: false,
+//       message: error.message,
+//     });
+//   }
+// };
+
+// export const getMostSharedNews = async (req, res) => {
+//   try {
+//     const { limit = 5 } = req.query;
+
+//     const news = await News.find({
+//       type: 1,
+//     })
+//       .populate("author", "name")
+//       .populate("categories", "name slug")
+//       .sort({
+//         shares: -1,
+//         createdAt: -1,
+//       })
+//       .limit(parseInt(limit));
+
+//     return res.status(200).json({
+//       status: true,
+//       total: news.length,
+//       data: news,
+//     });
+//   } catch (error) {
+//     return res.status(500).json({
+//       status: false,
+//       message: error.message,
+//     });
+//   }
+// };
+
+// export const getVideoNews = async (req, res) => {
+//   try {
+//     const { page = 1, limit = 10 } = req.query;
+
+//     const skip = (page - 1) * limit;
+
+//     const news = await News.find({
+//       type: 1, // Published
+//       videoType: 1, // Video News
+//     })
+//       .populate("author", "name")
+//       .populate("categories", "name slug")
+//       .sort({
+//         createdAt: -1,
+//       })
+//       .skip(skip)
+//       .limit(parseInt(limit));
+
+//     const total = await News.countDocuments({
+//       type: 1,
+//       videoType: 1,
+//     });
+
+//     return res.status(200).json({
+//       status: true,
+//       total,
+//       totalPages: Math.ceil(total / limit),
+//       data: news,
+//     });
+//   } catch (error) {
+//     return res.status(500).json({
+//       status: false,
+//       message: error.message,
+//     });
+//   }
+// };
+
+// export const previousNextNews = async (req, res) => {
+//   try {
+//     const { id } = req.params;
+
+//     const currentNews = await News.findById(id);
+
+//     if (!currentNews) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "News not found",
+//       });
+//     }
+
+//     const previous = await News.findOne({
+//       type: 1,
+//       createdAt: { $lt: currentNews.createdAt },
+//     })
+//       .sort({ createdAt: -1 })
+//       .select("_id title slug");
+
+//     const next = await News.findOne({
+//       type: 1,
+//       createdAt: { $gt: currentNews.createdAt },
+//     })
+//       .sort({ createdAt: 1 })
+//       .select("_id title slug");
+
+//     return res.json({
+//       success: true,
+//       previous,
+//       next,
+//     });
+//   } catch (err) {
+//     return res.status(500).json({
+//       success: false,
+//       message: err.message,
+//     });
+//   }
+// };
+
+// export const shareNews = async (req, res) => {
+//   try {
+//     const news = await News.findOne({
+//       slug: req.params.slug,
+//       type: 1,
+//     });
+
+//     if (!news) {
+//       return res.status(404).send("News not found");
+//     }
+
+//     res.render("share", {
+//       title: news.title,
+//       description: news.subtitle || news.metaDescription || "",
+//       image: `https://api.hindustantvlive.com/uploads/images/${news.thumbnail}`,
+//       url: `https://api.hindustantvlive.com/api/news/share/${news.slug}`,
+//       frontendUrl: `https://hindustantvlive.com/news/${news.slug}`,
+//     });
+//   } catch (err) {
+//     res.status(500).send(err.message);
+//   }
+// };
+
+// export const getLiveStatus = async (req, res) => {
+//   try {
+//     const API_KEY = process.env.YOUTUBE_API_KEY;
+//     const CHANNEL_ID = process.env.YOUTUBE_CHANNEL_ID;
+
+//     console.log("API KEY:", API_KEY);
+//     console.log("CHANNEL:", CHANNEL_ID);
+
+//     const url = `https://www.googleapis.com/youtube/v3/search`;
+
+//     const response = await axios.get(url, {
+//       params: {
+//         part: "snippet",
+//         channelId: CHANNEL_ID,
+//         eventType: "live",
+//         type: "video",
+//         key: API_KEY,
+//       },
+//     });
+
+//     console.log(response.data);
+
+//     if (response.data.items.length > 0) {
+//       const live = response.data.items[0];
+
+//       return res.json({
+//         status: true,
+//         isLive: true,
+//         videoId: live.id.videoId,
+//         title: live.snippet.title,
+//         thumbnail: live.snippet.thumbnails.high.url,
+//       });
+//     }
+
+//     return res.json({
+//       status: true,
+//       isLive: false,
+//     });
+//   } catch (err) {
+//     console.log("========== GOOGLE ERROR ==========");
+
+//     if (err.response) {
+//       console.log(err.response.status);
+//       console.log(JSON.stringify(err.response.data, null, 2));
+
+//       return res.status(err.response.status).json(err.response.data);
+//     }
+
+//     console.log(err.message);
+
+//     return res.status(500).json({
+//       status: false,
+//       message: err.message,
+//     });
+//   }
+// };
+
+// export const newsMeta = async (req, res) => {
+//   try {
+//     const news = await News.findOne({
+//       slug: req.params.slug,
+//       type: 1,
+//     });
+
+//     if (!news) {
+//       return res.status(404).send("News not found");
+//     }
+
+//     const image = `https://api.hindustantvlive.com/uploads/images/${news.thumbnail}`;
+//     const url = `https://hindustantvlive.com/news/${news.slug}`;
+
+//     res.send(`
+// <!DOCTYPE html>
+// <html lang="en">
+// <head>
+
+// <meta charset="UTF-8">
+
+// <title>${news.title}</title>
+
+// <meta name="description" content="${news.subtitle || ""}">
+
+// <meta property="og:type" content="article">
+// <meta property="og:title" content="${news.title}">
+// <meta property="og:description" content="${news.subtitle || ""}">
+// <meta property="og:image" content="${image}">
+// <meta property="og:url" content="${url}">
+
+// <meta name="twitter:card" content="summary_large_image">
+// <meta name="twitter:title" content="${news.title}">
+// <meta name="twitter:description" content="${news.subtitle || ""}">
+// <meta name="twitter:image" content="${image}">
+
+// <script>
+// window.location.href="${url}";
+// </script>
+
+// </head>
+
+// <body>
+// Redirecting...
+// </body>
+
+// </html>
+// `);
+//   } catch (err) {
+//     res.status(500).send(err.message);
+//   }
+// };
+
+
 import axios from "axios";
 import mongoose from "mongoose";
 import News from "../models/News.js";
-
+import NewsView from "../models/NewsView.js";
 import { sendNotification } from "../services/sendNotification.js";
 import NotificationToken from "../models/NotificationToken.js";
+import Category from "../models/Category.js";
+
+import path from "path";
+import fs from "fs";
+import sharp from "sharp";
+
+const parseISTDateTime = (value) => {
+  if (!value || typeof value !== "string") {
+    return null;
+  }
+
+  const dateValue = value.trim();
+
+  const hasTimezone =
+    /(Z|[+-]\d{2}:\d{2})$/i.test(dateValue);
+
+  const date = new Date(
+    hasTimezone
+      ? dateValue
+      : `${dateValue}+05:30`
+  );
+
+  return Number.isNaN(date.getTime())
+    ? null
+    : date;
+};
 
 export const createNews = async (req, res) => {
   try {
@@ -16,6 +1115,7 @@ export const createNews = async (req, res) => {
       slug,
       type,
       scheduledAt,
+      thumbnailCaption,
     } = req.body;
 
     let categories = [];
@@ -26,23 +1126,38 @@ export const createNews = async (req, res) => {
       categories = [];
     }
 
-    categories = categories.map((id) => new mongoose.Types.ObjectId(id));
+    categories = categories
+      .filter((id) => mongoose.Types.ObjectId.isValid(id))
+      .map((id) => new mongoose.Types.ObjectId(id));
 
-  const scheduledDate = scheduledAt
-  ? new Date(scheduledAt)
-  : null;
 
-if (scheduledAt && isNaN(scheduledDate.getTime())) {
-  return res.status(400).json({
-    status: false,
-    message: 'Invalid schedule date and time',
-  });
-}
 
+    const scheduledDate =
+      Number(type) === 3
+        ? parseISTDateTime(scheduledAt)
+        : null;
+
+    if (Number(type) === 3) {
+      if (!scheduledDate) {
+        return res.status(400).json({
+          status: false,
+          message: "Invalid schedule date and time",
+        });
+      }
+
+      if (scheduledDate.getTime() <= Date.now()) {
+        return res.status(400).json({
+          status: false,
+          message: "Schedule date must be in the future",
+        });
+      }
+    }
 
     const existingNews = await News.findOne({
       title: title.trim(),
+
       author: req.body.author,
+
       type: 1,
     });
 
@@ -53,7 +1168,7 @@ if (scheduledAt && isNaN(scheduledDate.getTime())) {
       });
     }
 
-    if (slug) {
+    if (slug && slug.trim()) {
       const existingSlug = await News.findOne({
         slug: slug.trim(),
       });
@@ -66,36 +1181,46 @@ if (scheduledAt && isNaN(scheduledDate.getTime())) {
       }
     }
 
+    console.log("========================================");
+
+
+
     const createdNews = await News.create({
-      title,
-      subtitle: sub_title,
+      title: title || "",
+      subtitle: sub_title || "",
+      content: content || "",
 
       author: req.body.author,
 
       categories,
-      ...(req.body.slug && req.body.slug.trim()
-        ? { slug: req.body.slug.trim() }
+
+      ...(slug && slug.trim()
+        ? {
+          slug: slug.trim(),
+        }
         : {}),
+
       videoType: video_type,
 
       youtubeUrl: youtube_url || "",
 
-      content: content || "",
-
       type: Number(type),
 
-      scheduledAt: scheduledDate,
+      scheduledAt: Number(type) === 3 ? scheduledDate : null,
+
+      publishedAt: Number(type) === 1 ? new Date() : null,
 
       isScheduled: Number(type) === 3,
 
       thumbnail: req.file?.filename || "",
+      thumbnailCaption: thumbnailCaption || "",
     });
-
-    // Send Push Notification only when Published
 
     if (Number(createdNews.type) === 1) {
       console.log("=================================");
+
       console.log("Sending Push Notification...");
+
       console.log("News:", createdNews.title);
 
       const tokens = await NotificationToken.find();
@@ -108,22 +1233,24 @@ if (scheduledAt && isNaN(scheduledDate.getTime())) {
           createdNews,
         );
 
-        console.log("✅ Push Notification Sent");
+        console.log("Push Notification Sent");
       } else {
-        console.log("❌ No Device Tokens Found");
+        console.log("No Device Tokens Found");
       }
 
       console.log("=================================");
     }
 
-    // populate author after create
     const news = await News.findById(createdNews._id)
+      .select("-translations")
       .populate("author", "name email")
-      .populate("categories", "name");
+      .populate("categories", "name slug");
 
     return res.status(201).json({
       status: true,
+
       message: "News created successfully",
+
       data: news,
     });
   } catch (error) {
@@ -143,40 +1270,191 @@ if (scheduledAt && isNaN(scheduledDate.getTime())) {
   }
 };
 
+
 export const getNews = async (req, res) => {
   try {
-    const { page = 1, limit } = req.query;
+    const {
+      page = 1,
+      limit,
+      search = "",
+      category,
+      author,
+      fromDate,
+      toDate,
+      recent,
+    } = req.query;
+
+
+    const pageNumber = Math.max(
+      1,
+      parseInt(page, 10) || 1
+    );
+
+    const limitNumber = limit
+      ? Math.min(100, Math.max(1, parseInt(limit, 10) || 30))
+      : null;
 
     const query = {
-      type: 1, // Published News
+      type: 1,
     };
 
+    // Filter by category
+    if (category) {
+      if (!mongoose.Types.ObjectId.isValid(category)) {
+        return res.status(400).json({
+          status: false,
+          message: "Invalid category ID",
+        });
+      }
+
+      query.categories = category;
+    }
+
+    // Filter by author
+    if (author) {
+      if (!mongoose.Types.ObjectId.isValid(author)) {
+        return res.status(400).json({
+          status: false,
+          message: "Invalid author ID",
+        });
+      }
+
+      query.author = author;
+    }
+
+    // Search by title
+    if (typeof search === "string" && search.trim()) {
+      const escapedSearch = search
+        .trim()
+        .slice(0, 200)
+        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+      query.$or = [
+        {
+          title: {
+            $regex: escapedSearch,
+            $options: "i",
+          },
+        },
+        {
+          subtitle: {
+            $regex: escapedSearch,
+            $options: "i",
+          },
+        },
+      ];
+    }
+
+    // Date filters
+    const dateFilter = {};
+
+    // Last one month restriction for admin panel
+    if (recent === "1") {
+      const oneMonthAgo = new Date();
+
+      oneMonthAgo.setMonth(
+        oneMonthAgo.getMonth() - 1
+      );
+
+      dateFilter.$gte = oneMonthAgo;
+    }
+
+    // From date in IST
+    if (fromDate) {
+      const startDate = new Date(
+        `${fromDate}T00:00:00.000+05:30`
+      );
+
+      if (Number.isNaN(startDate.getTime())) {
+        return res.status(400).json({
+          status: false,
+          message: "Invalid from date",
+        });
+      }
+
+      if (
+        !dateFilter.$gte ||
+        startDate > dateFilter.$gte
+      ) {
+        dateFilter.$gte = startDate;
+      }
+    }
+
+    // To date in IST
+    if (toDate) {
+      const endDate = new Date(
+        `${toDate}T23:59:59.999+05:30`
+      );
+
+      if (Number.isNaN(endDate.getTime())) {
+        return res.status(400).json({
+          status: false,
+          message: "Invalid to date",
+        });
+      }
+
+      dateFilter.$lte = endDate;
+    }
+
+    if (Object.keys(dateFilter).length > 0) {
+      query.$and = [
+        ...(query.$and || []),
+        {
+          $or: [
+            {
+              publishedAt: dateFilter,
+            },
+            {
+              publishedAt: null,
+              createdAt: dateFilter,
+            },
+          ],
+        },
+      ];
+    }
+
+    // Count filtered news
+    const total = await News.countDocuments(query);
+
+    const totalPages = limitNumber
+      ? Math.ceil(total / limitNumber)
+      : 1;
+
+    const currentPage = Math.min(
+      pageNumber,
+      Math.max(1, totalPages)
+    );
+
     let newsQuery = News.find(query)
+      .select("-translations")
       .populate("author", "name email")
       .populate("categories", "name slug")
-      .sort({ createdAt: -1 });
+      .sort({
+        publishedAt: -1,
+        createdAt: -1,
+        _id: -1,
+      });
 
-    // Apply pagination only if limit is provided
-    if (limit) {
-      const pageNumber = parseInt(page);
-      const limitNumber = parseInt(limit);
-
+    // Server-side pagination
+    if (limitNumber) {
       newsQuery = newsQuery
-        .skip((pageNumber - 1) * limitNumber)
+        .skip((currentPage - 1) * limitNumber)
         .limit(limitNumber);
     }
 
     const news = await newsQuery;
 
-    const total = await News.countDocuments(query);
-
     return res.status(200).json({
       status: true,
       total,
-      totalPages: limit ? Math.ceil(total / parseInt(limit)) : 1,
+      page: currentPage,
+      limit: limitNumber || total,
+      totalPages,
       data: news,
     });
   } catch (error) {
+    console.error("Get News Error:", error);
+
     return res.status(500).json({
       status: false,
       message: error.message,
@@ -189,10 +1467,11 @@ export const getAllDraftNews = async (req, res) => {
     const { page = 1, limit = 10, author } = req.query;
 
     const query = {
-      type: 2, // Draft News
+      type: 2,
     };
 
-    // Optional: filter drafts by author
+
+
     if (author) {
       if (!mongoose.Types.ObjectId.isValid(author)) {
         return res.status(400).json({
@@ -205,13 +1484,19 @@ export const getAllDraftNews = async (req, res) => {
     }
 
     const pageNumber = parseInt(page);
+
     const limitNumber = parseInt(limit);
+
     const skip = (pageNumber - 1) * limitNumber;
 
+
     const news = await News.find(query)
+      .select("-translations")
       .populate("author", "name email profileImage")
       .populate("categories", "name slug")
-      .sort({ updatedAt: -1 })
+      .sort({
+        updatedAt: -1,
+      })
       .skip(skip)
       .limit(limitNumber);
 
@@ -219,10 +1504,15 @@ export const getAllDraftNews = async (req, res) => {
 
     return res.status(200).json({
       status: true,
+
       total,
+
       page: pageNumber,
+
       limit: limitNumber,
+
       totalPages: Math.ceil(total / limitNumber),
+
       data: news,
     });
   } catch (error) {
@@ -235,59 +1525,19 @@ export const getAllDraftNews = async (req, res) => {
   }
 };
 
-// GET ALL SCHEDULED NEWS
-export const getAllScheduledNews = async (req, res) => {
+export const getScheduleNews = async (req, res) => {
   try {
-    const { page = 1, limit = 10, author, fromDate, toDate } = req.query;
-
-    const pageNumber = Math.max(1, parseInt(page) || 1);
-    const limitNumber = Math.max(1, parseInt(limit) || 10);
-
-    const query = {
+    const news = await News.find({
       type: 3,
-      isScheduled: true,
-    };
-
-    // Filter by author
-    if (author && mongoose.Types.ObjectId.isValid(author)) {
-      query.author = author;
-    }
-
-    // Filter by scheduled date
-    if (fromDate || toDate) {
-      query.scheduledAt = {};
-
-      if (fromDate) {
-        query.scheduledAt.$gte = new Date(fromDate);
-      }
-
-      if (toDate) {
-        const endDate = new Date(toDate);
-        endDate.setHours(23, 59, 59, 999);
-        query.scheduledAt.$lte = endDate;
-      }
-    }
-
-    const skip = (pageNumber - 1) * limitNumber;
-
-    const [news, total] = await Promise.all([
-      News.find(query)
-        .populate("author", "name email profileImage")
-        .populate("categories", "name slug")
-        .sort({ scheduledAt: 1 })
-        .skip(skip)
-        .limit(limitNumber),
-
-      News.countDocuments(query),
-    ]);
+    })
+      .select("-translations")
+      .populate("author", "name email")
+      .populate("categories", "name slug")
+      .sort({ scheduledAt: 1, createdAt: -1 });
 
     return res.status(200).json({
       status: true,
-      message: "Scheduled news fetched successfully",
-      total,
-      page: pageNumber,
-      limit: limitNumber,
-      totalPages: Math.ceil(total / limitNumber),
+      total: news.length,
       data: news,
     });
   } catch (error) {
@@ -296,49 +1546,7 @@ export const getAllScheduledNews = async (req, res) => {
     return res.status(500).json({
       status: false,
       message: error.message,
-    });
-  }
-};
-
-
-// GET SCHEDULED NEWS BY ID
-export const getScheduledNewsById = async (req, res) => {
-  try {
-    const { id } = req.params;
-
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({
-        status: false,
-        message: "Invalid news ID",
-      });
-    }
-
-    const news = await News.findOne({
-      _id: id,
-      type: 3,
-      isScheduled: true,
-    })
-      .populate("author", "name email profileImage")
-      .populate("categories", "name slug");
-
-    if (!news) {
-      return res.status(404).json({
-        status: false,
-        message: "Scheduled news not found",
-      });
-    }
-
-    return res.status(200).json({
-      status: true,
-      message: "Scheduled news fetched successfully",
-      data: news,
-    });
-  } catch (error) {
-    console.error("Get Scheduled News By ID Error:", error);
-
-    return res.status(500).json({
-      status: false,
-      message: error.message,
+      data: [],
     });
   }
 };
@@ -348,32 +1556,52 @@ export const getAllNewsByCategory = async (req, res) => {
     const { categoryId } = req.params;
     const { page = 1, limit = 6 } = req.query;
 
-    if (!mongoose.Types.ObjectId.isValid(categoryId)) {
-      return res.status(400).json({
-        status: false,
-        message: "Invalid category ID",
-      });
+    let resolvedCategoryId = null;
+
+    if (mongoose.Types.ObjectId.isValid(categoryId)) {
+      resolvedCategoryId = categoryId;
+    } else {
+      const category = await Category.findOne({
+        slug: { $regex: `^${categoryId}$`, $options: "i" },
+      }).select("_id");
+
+      if (!category) {
+        return res.status(404).json({
+          status: false,
+          message: "Category not found",
+          data: [],
+        });
+      }
+
+      resolvedCategoryId = category._id;
     }
 
-    const skip = (page - 1) * limit;
+    const pageNumber = parseInt(page);
+    const limitNumber = parseInt(limit);
+    const skip = (pageNumber - 1) * limitNumber;
 
-    const news = await News.find({
-      categories: { $in: [categoryId] },
-      type: 1, // ✅ Only published news
-    })
+    const query = {
+      categories: {
+        $in: [resolvedCategoryId],
+      },
+      type: 1,
+    };
+
+    const news = await News.find(query)
+      .select("-translations")
       .populate("categories", "name slug _id")
-      .sort({ createdAt: -1 })
+      .sort({
+        createdAt: -1,
+      })
       .skip(skip)
-      .limit(parseInt(limit));
+      .limit(limitNumber);
 
-    const total = await News.countDocuments({
-      categories: { $in: [categoryId] },
-      type: 1, // ✅ Only published news
-    });
+
+    const total = await News.countDocuments(query);
 
     return res.status(200).json({
       status: true,
-      totalPages: Math.ceil(total / limit),
+      totalPages: Math.ceil(total / limitNumber),
       total,
       data: news,
     });
@@ -387,12 +1615,12 @@ export const getAllNewsByCategory = async (req, res) => {
   }
 };
 
-
 export const getNewsBySlug = async (req, res) => {
   try {
+
+
     const oldSlug = req.params.slug;
 
-    // Permanent redirects for changed old slugs
     const slugRedirects = {
       "-2": "haryana-ko-mili-badi-jimmedari-cpa-zone-2-ki-karegi-mezbani",
 
@@ -403,7 +1631,6 @@ export const getNewsBySlug = async (req, res) => {
       "up--": "up-mein-congress-spa-ka-hoga-safaya-keshav",
     };
 
-    // If old slug exists, redirect to new slug
     if (slugRedirects[oldSlug]) {
       const newSlug = slugRedirects[oldSlug];
 
@@ -413,7 +1640,8 @@ export const getNewsBySlug = async (req, res) => {
     const news = await News.findOne({
       slug: oldSlug,
     })
-      .populate("author", "name email profileImage")
+      .select("-translations")
+      .populate("author", "name email profileImage isVerified")
       .populate("categories", "name slug _id");
 
     if (!news) {
@@ -425,6 +1653,7 @@ export const getNewsBySlug = async (req, res) => {
 
     return res.status(200).json({
       status: true,
+
       data: news,
     });
   } catch (error) {
@@ -441,7 +1670,9 @@ export const getNewsById = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const news = await News.findById(id).populate("categories", "name slug");
+    const news = await News.findById(id)
+      .select("-translations")
+      .populate("categories", "name slug");
 
     if (!news) {
       return res.status(404).json({
@@ -455,6 +1686,8 @@ export const getNewsById = async (req, res) => {
       data: news,
     });
   } catch (error) {
+    console.error("Get News By ID Error:", error);
+
     return res.status(500).json({
       status: false,
       message: error.message,
@@ -474,58 +1707,87 @@ export const updateNews = async (req, res) => {
       slug,
       type,
       scheduledAt,
+      thumbnailCaption,
     } = req.body;
 
-    // ✅ SAFE PARSE
-    let categories = [];
-    try {
-      categories = JSON.parse(req.body.categories || "[]");
-    } catch (err) {
-      categories = [];
-    }
-
-    // ✅ CONVERT TO OBJECTID
-    categories = categories.map((id) => new mongoose.Types.ObjectId(id));
-
-    const existingNews = await News.findOne({
-      title: title.trim(),
-      author: req.body.author,
-      _id: { $ne: id },
-      type: 1,
-    });
-
-    if (existingNews) {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json({
         status: false,
-        message: "News already exists",
+        message: "Invalid news ID",
       });
     }
 
-    const updateData = {
-      title,
-      subtitle: sub_title,
-      categories,
-      videoType: video_type,
-      ...(slug && slug.trim() ? { slug: slug.trim() } : {}),
-      youtubeUrl: youtube_url || "",
+    const news = await News.findById(id);
 
-      // ✅ update content
-      content: content || "",
-  scheduledAt: scheduledAt ? new Date(scheduledAt) : null,
-      isScheduled: Number(type) === 3,
-
-      // ✅ publish draft
-      type: Number(type),
-    };
-
-    if (req.file) {
-      updateData.thumbnail = req.file.filename;
+    if (!news) {
+      return res.status(404).json({
+        status: false,
+        message: "News not found",
+      });
     }
 
-    if (slug) {
+    const previousType = Number(news.type);
+
+    const finalType =
+      type !== undefined
+        ? Number(type)
+        : previousType;
+
+    // Validate news status
+    if (![1, 2, 3].includes(finalType)) {
+      return res.status(400).json({
+        status: false,
+        message: "Invalid news status",
+      });
+    }
+
+    // Declare scheduled date
+    let scheduledDate = null;
+
+    // Validate scheduled news date
+    if (finalType === 3) {
+      scheduledDate =
+        scheduledAt !== undefined
+          ? parseISTDateTime(scheduledAt)
+          : news.scheduledAt;
+
+      if (
+        !scheduledDate ||
+        Number.isNaN(new Date(scheduledDate).getTime())
+      ) {
+        return res.status(400).json({
+          status: false,
+          message: "Invalid schedule date and time",
+        });
+      }
+
+      if (new Date(scheduledDate).getTime() <= Date.now()) {
+        return res.status(400).json({
+          status: false,
+          message: "Schedule date must be in the future",
+        });
+      }
+    }
+
+    let categories = [];
+
+    try {
+      categories = JSON.parse(req.body.categories || "[]");
+    } catch (error) {
+      categories = [];
+    }
+
+    categories = categories
+      .filter((categoryId) => mongoose.Types.ObjectId.isValid(categoryId))
+      .map((categoryId) => new mongoose.Types.ObjectId(categoryId));
+
+    if (slug && slug.trim()) {
       const existingSlug = await News.findOne({
         slug: slug.trim(),
-        _id: { $ne: id },
+
+        _id: {
+          $ne: id,
+        },
       });
 
       if (existingSlug) {
@@ -536,18 +1798,57 @@ export const updateNews = async (req, res) => {
       }
     }
 
-    const updated = await News.findByIdAndUpdate(id, updateData, {
-      new: true,
-    });
+    console.log("========================================");
 
-    // =============================
-    // Send Push Notification
-    // =============================
+    news.title = title || "";
 
-    if (Number(updated.type) === 1) {
+    news.subtitle = sub_title || "";
+
+    news.content = content || "";
+
+    news.categories = categories;
+
+    news.videoType = video_type;
+
+    news.youtubeUrl = youtube_url || "";
+
+    news.thumbnailCaption = req.body.thumbnailCaption || ''
+
+    if (slug && slug.trim()) {
+      news.slug = slug.trim();
+    }
+
+    news.type = finalType;
+
+
+    news.isScheduled = finalType === 3;
+
+    if (finalType === 3) {
+      news.scheduledAt = scheduledDate;
+    } else if (finalType === 2 || previousType !== 1) {
+      news.scheduledAt = null;
+    }
+
+    if (finalType === 1 && previousType !== 1) {
+      news.publishedAt = new Date();
+    }
+
+    if (finalType === 2 || finalType === 3) {
+      news.publishedAt = null;
+    }
+
+    if (req.file) {
+      news.thumbnail = req.file.filename;
+    }
+
+    await news.save();
+
+    if (finalType === 1 && previousType !== 1) {
       console.log("================================");
+
       console.log("Sending Notification...");
-      console.log("News:", updated.title);
+
+      console.log("News:", news.title);
 
       const tokens = await NotificationToken.find().select("token");
 
@@ -556,23 +1857,39 @@ export const updateNews = async (req, res) => {
       if (tokens.length > 0) {
         await sendNotification(
           tokens.map((item) => item.token),
-          updated,
+          news,
         );
 
-        console.log("✅ Notification Sent Successfully");
+        console.log("Notification Sent Successfully");
       } else {
-        console.log("❌ No Device Tokens Found");
+        console.log("No Device Tokens Found");
       }
 
       console.log("================================");
     }
 
+    const updatedNews = await News.findById(news._id)
+      .select("-translations")
+      .populate("author", "name email profileImage")
+      .populate("categories", "name slug");
+
     return res.status(200).json({
       status: true,
+
       message: "News updated successfully",
-      data: updated,
+
+      data: updatedNews,
     });
   } catch (error) {
+    console.error("Update News Error:", error);
+
+    if (error.code === 11000) {
+      return res.status(400).json({
+        status: false,
+        message: "News already exists",
+      });
+    }
+
     return res.status(500).json({
       status: false,
       message: error.message,
@@ -582,13 +1899,32 @@ export const updateNews = async (req, res) => {
 
 export const deleteNews = async (req, res) => {
   try {
-    await News.findByIdAndDelete(req.params.id);
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        status: false,
+        message: "Invalid news ID",
+      });
+    }
+
+    const news = await News.findByIdAndDelete(id);
+
+    if (!news) {
+      return res.status(404).json({
+        status: false,
+        message: "News not found",
+      });
+    }
 
     return res.status(200).json({
       status: true,
+
       message: "News deleted successfully",
     });
   } catch (error) {
+    console.error("Delete News Error:", error);
+
     return res.status(500).json({
       status: false,
       message: error.message,
@@ -602,7 +1938,6 @@ export const getAllNewsByAuthorId = async (req, res) => {
 
     const { page = 1, limit = 10 } = req.query;
 
-    // Validate ObjectId
     if (!mongoose.Types.ObjectId.isValid(authorId)) {
       return res.status(400).json({
         status: false,
@@ -610,27 +1945,35 @@ export const getAllNewsByAuthorId = async (req, res) => {
       });
     }
 
-    const skip = (page - 1) * limit;
+    const pageNumber = parseInt(page);
 
-    // Get News
-    const news = await News.find({
+    const limitNumber = parseInt(limit);
+
+    const skip = (pageNumber - 1) * limitNumber;
+
+    const query = {
       author: authorId,
-    })
+    };
+
+    const news = await News.find(query)
+      .select("-translations")
       .populate("author", "name email profileImage")
       .populate("categories", "name slug")
-      .sort({ createdAt: -1 })
+      .sort({
+        createdAt: -1,
+      })
       .skip(skip)
-      .limit(parseInt(limit));
+      .limit(limitNumber);
 
-    // Total Count
-    const total = await News.countDocuments({
-      author: authorId,
-    });
+    const total = await News.countDocuments(query);
 
     return res.status(200).json({
       status: true,
-      totalPages: Math.ceil(total / limit),
+
+      totalPages: Math.ceil(total / limitNumber),
+
       total,
+
       data: news,
     });
   } catch (error) {
@@ -645,34 +1988,36 @@ export const getAllNewsByAuthorId = async (req, res) => {
 
 export const autoSaveNews = async (req, res) => {
   try {
-    const { title, subtitle, categories, videoType, content, type, slug } =
-      req.body;
-
-    if (Number(type) === 2) {
-      console.log("Draft auto-save: translation skipped");
-    }
+    const { title, subtitle, categories, videoType, content, slug } = req.body;
 
     let parsedCategories = [];
 
     try {
       parsedCategories = JSON.parse(categories || "[]");
-    } catch (err) {
+    } catch (error) {
       parsedCategories = [];
     }
 
-    parsedCategories = parsedCategories.map(
-      (id) => new mongoose.Types.ObjectId(id),
-    );
+    parsedCategories = parsedCategories
+      .filter((id) => mongoose.Types.ObjectId.isValid(id))
+      .map((id) => new mongoose.Types.ObjectId(id));
 
     let draft = await News.findOne({
       author: req.body.author,
       type: 2,
-    }).sort({ updatedAt: -1 });
+    })
+      .select("-translations")
+      .sort({
+        updatedAt: -1,
+      });
 
-    if (slug) {
+    if (slug && slug.trim()) {
       const existingSlug = await News.findOne({
         slug: slug.trim(),
-        _id: { $ne: draft?._id },
+
+        _id: {
+          $ne: draft?._id,
+        },
       });
 
       if (existingSlug) {
@@ -683,17 +2028,24 @@ export const autoSaveNews = async (req, res) => {
       }
     }
 
+
     if (draft) {
-      draft.title = title;
-      draft.subtitle = subtitle;
+      draft.title = title || "";
+
+      draft.subtitle = subtitle || "";
+
       if (slug && slug.trim()) {
         draft.slug = slug.trim();
       }
+
       draft.categories = parsedCategories;
+
       draft.videoType = videoType;
 
       draft.content =
-        typeof content === "string" ? content : JSON.stringify(content);
+        typeof content === "string" ? content : JSON.stringify(content || {});
+
+
 
       if (req.file) {
         draft.thumbnail = req.file.filename;
@@ -702,31 +2054,50 @@ export const autoSaveNews = async (req, res) => {
       await draft.save();
     } else {
       draft = await News.create({
-        title,
-        subtitle,
-        ...(slug && slug.trim() ? { slug: slug.trim() } : {}),
+        title: title || "",
+
+        subtitle: subtitle || "",
+
+        ...(slug && slug.trim()
+          ? {
+            slug: slug.trim(),
+          }
+          : {}),
+
         categories: parsedCategories,
+
         videoType,
+
         content:
-          typeof content === "string" ? content : JSON.stringify(content),
+          typeof content === "string" ? content : JSON.stringify(content || {}),
+
         type: 2,
+
         author: req.body.author,
+
         thumbnail: req.file?.filename || "",
+
         youtubeUrl: "",
       });
     }
 
-    res.json({
+    const savedDraft = draft.toObject();
+
+    delete savedDraft.translations;
+
+    return res.json({
       status: true,
       message: "Draft auto-saved",
-      data: draft,
+      data: savedDraft,
     });
   } catch (error) {
     console.error("AUTO SAVE ERROR:", error);
 
-    res.status(500).json({
+    return res.status(500).json({
       status: false,
+
       message: "Auto save failed",
+
       error: error.message,
     });
   }
@@ -737,7 +2108,9 @@ export const increaseView = async (req, res) => {
     const { id } = req.params;
 
     await News.findByIdAndUpdate(id, {
-      $inc: { views: 1 },
+      $inc: {
+        views: 1,
+      },
     });
 
     return res.json({
@@ -755,14 +2128,18 @@ export const getTrendingNews = async (req, res) => {
   try {
     const { limit = 10 } = req.query;
 
-    // Last 7 days
     const last7Days = new Date();
+
     last7Days.setDate(last7Days.getDate() - 7);
 
     const news = await News.find({
       type: 1,
-      createdAt: { $gte: last7Days },
+
+      createdAt: {
+        $gte: last7Days,
+      },
     })
+      .select("-translations")
       .populate("author", "name")
       .populate("categories", "name slug")
       .sort({
@@ -791,6 +2168,7 @@ export const getPopularNews = async (req, res) => {
     const news = await News.find({
       type: 1,
     })
+      .select("-translations")
       .populate("author", "name")
       .populate("categories", "name slug")
       .sort({
@@ -824,6 +2202,7 @@ export const increaseShare = async (req, res) => {
 
     return res.json({
       status: true,
+
       message: "Share updated",
     });
   } catch (error) {
@@ -841,6 +2220,7 @@ export const getMostSharedNews = async (req, res) => {
     const news = await News.find({
       type: 1,
     })
+      .select("-translations")
       .populate("author", "name")
       .populate("categories", "name slug")
       .sort({
@@ -866,29 +2246,33 @@ export const getVideoNews = async (req, res) => {
   try {
     const { page = 1, limit = 10 } = req.query;
 
-    const skip = (page - 1) * limit;
+    const pageNumber = parseInt(page);
 
-    const news = await News.find({
-      type: 1, // Published
-      videoType: 1, // Video News
-    })
+    const limitNumber = parseInt(limit);
+
+    const skip = (pageNumber - 1) * limitNumber;
+
+    const query = {
+      type: 1,
+      videoType: 1,
+    };
+
+    const news = await News.find(query)
+      .select("-translations")
       .populate("author", "name")
       .populate("categories", "name slug")
       .sort({
         createdAt: -1,
       })
       .skip(skip)
-      .limit(parseInt(limit));
+      .limit(limitNumber);
 
-    const total = await News.countDocuments({
-      type: 1,
-      videoType: 1,
-    });
+    const total = await News.countDocuments(query);
 
     return res.status(200).json({
       status: true,
       total,
-      totalPages: Math.ceil(total / limit),
+      totalPages: Math.ceil(total / limitNumber),
       data: news,
     });
   } catch (error) {
@@ -908,34 +2292,147 @@ export const previousNextNews = async (req, res) => {
     if (!currentNews) {
       return res.status(404).json({
         success: false,
+
         message: "News not found",
       });
     }
 
     const previous = await News.findOne({
       type: 1,
-      createdAt: { $lt: currentNews.createdAt },
+
+      createdAt: {
+        $lt: currentNews.createdAt,
+      },
     })
-      .sort({ createdAt: -1 })
-      .select("_id title slug");
+      .sort({
+        createdAt: -1,
+      })
+      .select("_id title subtitle slug");
 
     const next = await News.findOne({
       type: 1,
-      createdAt: { $gt: currentNews.createdAt },
+
+      createdAt: {
+        $gt: currentNews.createdAt,
+      },
     })
-      .sort({ createdAt: 1 })
-      .select("_id title slug");
+      .sort({
+        createdAt: 1,
+      })
+      .select("_id title subtitle slug");
 
     return res.json({
       success: true,
-      previous,
-      next,
+      previous: previous || null,
+      next: next || null,
     });
-  } catch (err) {
+  } catch (error) {
     return res.status(500).json({
       success: false,
-      message: err.message,
+
+      message: error.message,
     });
+  }
+};
+
+export const getMostViewedLast24Hours = async (req, res) => {
+  try {
+    const limit = Math.min(
+      Math.max(parseInt(req.query.limit) || 7, 1),
+      50
+    );
+
+    const last24Hours = new Date(Date.now() - 24 * 60 * 60 * 1000);
+
+    const mostViewedNews = await NewsView.aggregate([
+      {
+        $match: {
+          viewedAt: { $gte: last24Hours },
+        },
+      },
+      {
+        $group: {
+          _id: "$newsId",
+          recentViews: { $sum: 1 },
+        },
+      },
+      {
+        $lookup: {
+          from: "news",
+          localField: "_id",
+          foreignField: "_id",
+          as: "news",
+        },
+      },
+      {
+        $unwind: "$news",
+      },
+      {
+        $match: {
+          "news.type": 1,
+        },
+      },
+      {
+        $sort: {
+          recentViews: -1,
+        },
+      },
+      {
+        $limit: limit,
+      },
+      {
+        $project: {
+          _id: "$news._id",
+          title: "$news.title",
+          subtitle: "$news.subtitle",
+          slug: "$news.slug",
+          thumbnail: "$news.thumbnail",
+          views: "$news.views",
+          recentViews: 1,
+          createdAt: "$news.createdAt",
+        },
+      },
+    ]);
+
+    return res.status(200).json({
+      status: true,
+      period: "last_24_hours",
+      total: mostViewedNews.length,
+      data: mostViewedNews,
+    });
+  } catch (error) {
+    console.error("Get Most Viewed Last 24 Hours Error:", error);
+
+    return res.status(500).json({
+      status: false,
+      message: error.message,
+      data: [],
+    });
+  }
+};
+
+export const getOgImage = async (req, res) => {
+  try {
+    const filename = path.basename(req.params.filename || "");
+    const filePath = path.resolve(process.cwd(), "uploads", "images", filename);
+
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).send("Image not found");
+    }
+
+    const buffer = await sharp(filePath)
+      .resize(1200, 630, { fit: "cover", position: "center" })
+      .jpeg({ quality: 80, mozjpeg: true })
+      .toBuffer();
+
+    res.set({
+      "Content-Type": "image/jpeg",
+      "Cache-Control": "public, max-age=86400",
+    });
+    return res.send(buffer);
+  } catch (error) {
+    console.error("OG Image Error:", error);
+    return res.status(500).send("Unable to process image");
   }
 };
 
@@ -944,77 +2441,102 @@ export const shareNews = async (req, res) => {
     const news = await News.findOne({
       slug: req.params.slug,
       type: 1,
-    });
+    }).populate("categories", "slug name");
 
     if (!news) {
       return res.status(404).send("News not found");
     }
 
-    res.render("share", {
-      title: news.title,
-      description: news.subtitle || news.metaDescription || "",
-      image: `https://api.hindustantvlive.com/uploads/images/${news.thumbnail}`,
-      url: `https://api.hindustantvlive.com/api/news/share/${news.slug}`,
-      frontendUrl: `https://hindustantvlive.com/news/${news.slug}`,
+    const categorySlug = news.categories?.[0]?.slug || "news";
+    const frontendUrl = `https://hindustantvlive.com/${categorySlug}/${news.slug}`;
+    const sharePageUrl = `https://api.hindustantvlive.com/api/news/share/${news.slug}`;
+
+    let image = "https://hindustantvlive.com/default-news-image.jpg";
+    if (news.thumbnail) {
+      image = news.thumbnail.startsWith("http")
+        ? news.thumbnail
+        : `https://api.hindustantvlive.com/api/news/og-image/${encodeURIComponent(news.thumbnail)}`;
+    }
+
+    return res.render("share", {
+      title: news.title || "Charchit Rajnit",
+      description:
+        news.subtitle ||
+        news.metaDescription ||
+        "Latest news from Charchit Rajnit",
+      image,
+      url: sharePageUrl,
+      frontendUrl,
     });
-  } catch (err) {
-    res.status(500).send(err.message);
+  } catch (error) {
+    console.error("shareNews error:", error);
+    return res.status(500).send("Unable to load news");
   }
 };
 
 export const getLiveStatus = async (req, res) => {
   try {
     const API_KEY = process.env.YOUTUBE_API_KEY;
+
     const CHANNEL_ID = process.env.YOUTUBE_CHANNEL_ID;
 
-    console.log("API KEY:", API_KEY);
+
     console.log("CHANNEL:", CHANNEL_ID);
 
-    const url = `https://www.googleapis.com/youtube/v3/search`;
+    const url = "https://www.googleapis.com/youtube/v3/search";
 
     const response = await axios.get(url, {
       params: {
         part: "snippet",
+
         channelId: CHANNEL_ID,
+
         eventType: "live",
+
         type: "video",
+
         key: API_KEY,
       },
     });
-
-    console.log(response.data);
 
     if (response.data.items.length > 0) {
       const live = response.data.items[0];
 
       return res.json({
         status: true,
+
         isLive: true,
+
         videoId: live.id.videoId,
+
         title: live.snippet.title,
+
         thumbnail: live.snippet.thumbnails.high.url,
       });
     }
 
     return res.json({
       status: true,
+
       isLive: false,
     });
-  } catch (err) {
+  } catch (error) {
     console.log("========== GOOGLE ERROR ==========");
 
-    if (err.response) {
-      console.log(err.response.status);
-      console.log(JSON.stringify(err.response.data, null, 2));
+    if (error.response) {
+      console.log(error.response.status);
 
-      return res.status(err.response.status).json(err.response.data);
+      console.log(JSON.stringify(error.response.data, null, 2));
+
+      return res.status(error.response.status).json(error.response.data);
     }
 
-    console.log(err.message);
+    console.log(error.message);
 
     return res.status(500).json({
       status: false,
-      message: err.message,
+
+      message: error.message,
     });
   }
 };
@@ -1024,50 +2546,115 @@ export const newsMeta = async (req, res) => {
     const news = await News.findOne({
       slug: req.params.slug,
       type: 1,
-    });
+    }).populate("categories", "slug name");
 
     if (!news) {
       return res.status(404).send("News not found");
     }
 
-    const image = `https://api.hindustantvlive.com/uploads/images/${news.thumbnail}`;
-    const url = `https://hindustantvlive.com/news/${news.slug}`;
+    const escapeHtml = (str = "") =>
+      String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
 
-    res.send(`
-<!DOCTYPE html>
+    const categorySlug = news.categories?.[0]?.slug || "news";
+    const frontendUrl = `https://hindustantvlive.com/${categorySlug}/${news.slug}`;
+
+    let image = "https://hindustantvlive.com/default-news-image.jpg";
+    if (news.thumbnail) {
+      image = news.thumbnail.startsWith("http")
+        ? news.thumbnail
+        : `https://api.hindustantvlive.com/uploads/images/${encodeURIComponent(news.thumbnail)}`;
+    }
+
+    const title = escapeHtml(news.title || "Charchit Rajnit");
+    const description = escapeHtml(
+      news.subtitle || news.metaDescription || "Latest news from Charchit Rajnit"
+    );
+
+    res.send(`<!DOCTYPE html>
 <html lang="en">
 <head>
-
-<meta charset="UTF-8">
-
-<title>${news.title}</title>
-
-<meta name="description" content="${news.subtitle || ""}">
-
-<meta property="og:type" content="article">
-<meta property="og:title" content="${news.title}">
-<meta property="og:description" content="${news.subtitle || ""}">
-<meta property="og:image" content="${image}">
-<meta property="og:url" content="${url}">
-
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="${news.title}">
-<meta name="twitter:description" content="${news.subtitle || ""}">
-<meta name="twitter:image" content="${image}">
-
-<script>
-window.location.href="${url}";
-</script>
-
+  <meta charset="UTF-8">
+  <title>${title}</title>
+  <meta name="description" content="${description}">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Charchit Rajnit">
+  <meta property="og:title" content="${title}">
+  <meta property="og:description" content="${description}">
+  <meta property="og:image" content="${image}">
+  <meta property="og:image:secure_url" content="${image}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="${frontendUrl}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${title}">
+  <meta name="twitter:description" content="${description}">
+  <meta name="twitter:image" content="${image}">
+  <script>
+    window.location.replace("${frontendUrl}");
+  </script>
 </head>
-
-<body>
-Redirecting...
-</body>
-
-</html>
-`);
-  } catch (err) {
-    res.status(500).send(err.message);
+<body>Redirecting...</body>
+</html>`);
+  } catch (error) {
+    res.status(500).send(error.message);
   }
 };
+
+export const searchNews = async (req, res) => {
+  try {
+    const q = req.query.q?.trim();
+
+    if (!q) {
+      return res.status(200).json({
+        status: true,
+        total: 0,
+        data: [],
+      });
+    }
+
+    // Escape special regex characters
+    const escapedQuery = q.replace(
+      /[.*+?^${}()|[\]\\]/g,
+      "\\$&"
+    );
+
+    const searchRegex = {
+      $regex: escapedQuery,
+      $options: "i",
+    };
+
+    const query = {
+      type: 1,
+      $or: [
+        { title: searchRegex },
+        { subtitle: searchRegex },
+      ],
+    };
+
+    const news = await News.find(query)
+      .select("-translations")
+      .populate("author", "name")
+      .populate("categories", "name slug")
+      .sort({ createdAt: -1 })
+      .limit(20);
+
+    return res.status(200).json({
+      status: true,
+      total: news.length,
+      data: news,
+    });
+  } catch (error) {
+    console.error("Search news error:", error);
+
+    return res.status(500).json({
+      status: false,
+      message: "Failed to search news",
+      data: [],
+    });
+  }
+};
+

@@ -2,35 +2,10 @@ import Subscription from "../models/Subscription.js";
 import Plan from "../models/Plan.js";
 import mongoose from "mongoose";
 
-// export const createSubscription = async (req, res) => {
-//     const { customer_id, plan_id } = req.body;
-
-//     const plan = await Plan.findById(plan_id);
-
-//     const start = new Date();
-//     const end = new Date();
-
-//     if (plan.billing_cycle === "monthly") {
-//         end.setMonth(end.getMonth() + 1);
-//     } else {
-//         end.setFullYear(end.getFullYear() + 1);
-//     }
-
-//     const subscription = await Subscription.create({
-//         customer_id,
-//         plan_id,
-//         start_date: start,
-//         end_date: end
-//     });
-
-//     res.json({ success: true, data: subscription });
-// };
-
 export const createSubscription = async (req, res) => {
   try {
     const { customer_id, plan_id } = req.body;
 
-    // ✅ Validate input
     if (!customer_id || !plan_id) {
       return res.status(400).json({
         success: false,
@@ -48,7 +23,6 @@ export const createSubscription = async (req, res) => {
       });
     }
 
-    // ✅ Fetch plan
     const plan = await Plan.findById(plan_id);
 
     if (!plan) {
@@ -58,7 +32,6 @@ export const createSubscription = async (req, res) => {
       });
     }
 
-    // ✅ Prevent duplicate active subscription
     const existing = await Subscription.findOne({
       customer_id,
       status: "active",
@@ -72,7 +45,6 @@ export const createSubscription = async (req, res) => {
       });
     }
 
-    // ✅ Date logic
     const start = new Date();
     const end = new Date();
 
@@ -82,7 +54,6 @@ export const createSubscription = async (req, res) => {
       end.setFullYear(end.getFullYear() + 1);
     }
 
-    // ✅ Create subscription
     const subscription = await Subscription.create({
       customer_id,
       plan_id,
@@ -103,20 +74,10 @@ export const createSubscription = async (req, res) => {
   }
 };
 
-// export const getSubscriptionByCustomer = async (req, res) => {
-//     const subscription = await Subscription.findOne({
-//         customer_id: req.params.customerId,
-//         status: "active"
-//     }).populate("plan_id");
-
-//     res.json({ success: true, data: subscription });
-// };
-
 export const getSubscriptionByCustomer = async (req, res) => {
   try {
     const customerId = req.params.customerId;
 
-    // ✅ Validate ID
     if (!mongoose.Types.ObjectId.isValid(customerId)) {
       return res.status(400).json({
         success: false,

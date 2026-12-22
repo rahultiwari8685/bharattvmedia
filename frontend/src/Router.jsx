@@ -128,14 +128,6 @@ const router = createBrowserRouter([
         path: "/404",
         element: <Error />,
       },
-      // {
-      //   path: "/post1",
-      //   element: <Post1 />,
-      // },
-      // {
-      //   path: "/news/:slug",
-      //   element: <Post1 />,
-      // },
 
       {
         path: "/:categorySlug/:slug",

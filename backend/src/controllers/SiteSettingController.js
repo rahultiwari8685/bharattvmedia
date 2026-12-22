@@ -13,10 +13,6 @@ const deleteFile = (filename) => {
   }
 };
 
-// ==========================
-// CREATE / UPDATE SETTINGS
-// ==========================
-
 export const saveSiteSetting = async (req, res) => {
   try {
     const {
@@ -57,21 +53,18 @@ export const saveSiteSetting = async (req, res) => {
     setting.address = address;
     setting.copyright = copyright;
 
-    // Header Logo
     if (req.files?.headerLogo?.length) {
       deleteFile(setting.headerLogo);
 
       setting.headerLogo = req.files.headerLogo[0].filename;
     }
 
-    // Footer Logo
     if (req.files?.footerLogo?.length) {
       deleteFile(setting.footerLogo);
 
       setting.footerLogo = req.files.footerLogo[0].filename;
     }
 
-    // Favicon
     if (req.files?.favicon?.length) {
       deleteFile(setting.favicon);
 
@@ -93,9 +86,6 @@ export const saveSiteSetting = async (req, res) => {
   }
 };
 
-// ==========================
-// GET SITE SETTINGS
-// ==========================
 
 export const getSiteSetting = async (req, res) => {
   try {
