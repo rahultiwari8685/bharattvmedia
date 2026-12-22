@@ -11,6 +11,16 @@ import "./FooterArea.css";
 
 const API_URL = "https://api.hindustantvlive.com";
 
+const quickLinks = [
+  { name: "Home", path: "/" },
+  { name: "About Us", path: "/about" },
+  { name: "Contact Us", path: "/contact" },
+  { name: "Privacy Policy", path: "/privacy-policy" },
+  {
+    name: "Terms & Conditions",
+    path: "/terms-and-conditions",
+  },
+];
 
 const getValidUrl = (value) => {
   if (typeof value !== "string" || !value.trim()) {
