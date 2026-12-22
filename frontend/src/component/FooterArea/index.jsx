@@ -45,7 +45,7 @@ const FooterArea = ({ className }) => {
           <div className="row">
             <div className="col-md-6 align-self-center">
               <div className="footer_logo logo">
-                {/* <Link to="/">
+                <Link to="/">
                   {siteSetting?.footerLogo && (
                     <img
                       src={`https://api.hindustantvlive.com/uploads/images/${siteSetting.footerLogo}`}
@@ -57,7 +57,7 @@ const FooterArea = ({ className }) => {
                       }}
                     />
                   )}
-                </Link> */}
+                </Link>
               </div>
               <div className="social2">
                 <ul className="inline">
