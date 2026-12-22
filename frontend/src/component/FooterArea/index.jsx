@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react";
 import PropTypes from "prop-types";
 import { Link } from "react-router-dom";
+
 import FooterCopyright from "../FooterCopyright";
 import FooterNewsCategories from "../FooterNewsCategories";
 import FontAwesome from "../uiStyle/FontAwesome";
@@ -10,20 +11,14 @@ import "./FooterArea.css";
 
 const API_URL = "https://api.hindustantvlive.com";
 
-const quickLinks = [
-  { name: "Home", path: "/" },
-  { name: "About Us", path: "/about" },
-  { name: "Contact Us", path: "/contact" },
-  { name: "Career", path: "/career" },
-  { name: "Privacy Policy", path: "/privacy-policy" },
-  { name: "Terms & Conditions", path: "/terms-and-conditions" },
-];
 
 const getValidUrl = (value) => {
-  if (!value) return null;
+  if (typeof value !== "string" || !value.trim()) {
+    return null;
+  }
 
   try {
-    const url = new URL(value);
+    const url = new URL(value.trim());
 
     return ["http:", "https:"].includes(url.protocol)
       ? url.href
@@ -33,23 +28,30 @@ const getValidUrl = (value) => {
   }
 };
 
+
 const getImageUrl = (image) => {
-  if (!image) return null;
-
-  if (/^https?:\/\//i.test(image)) {
-    return getValidUrl(image);
+  if (typeof image !== "string" || !image.trim()) {
+    return null;
   }
 
-  if (image.startsWith("/uploads/")) {
-    return `${API_URL}${image}`;
+  const value = image.trim();
+
+  if (/^https?:\/\//i.test(value)) {
+    return getValidUrl(value);
   }
 
-  if (image.startsWith("uploads/")) {
-    return `${API_URL}/${image}`;
+  if (value.startsWith("/uploads/")) {
+    return `${API_URL}${value}`;
   }
 
-  return `${API_URL}/uploads/images/${encodeURIComponent(image)}`;
+  if (value.startsWith("uploads/")) {
+    return `${API_URL}/${value}`;
+  }
+
+  return `${API_URL}/uploads/images/${encodeURIComponent(value)}`;
 };
+
+/* Footer Component */
 
 const FooterArea = ({ className, onSubscribe }) => {
   const [siteSetting, setSiteSetting] = useState(null);
@@ -57,6 +59,8 @@ const FooterArea = ({ className, onSubscribe }) => {
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
   const [subscribeError, setSubscribeError] = useState(false);
+
+  /* Fetch Website Settings */
 
   useEffect(() => {
     const controller = new AbortController();
@@ -76,7 +80,7 @@ const FooterArea = ({ className, onSubscribe }) => {
 
         const result = await res.json();
 
-        if (result.success) {
+        if (result.success && result.data) {
           setSiteSetting(result.data);
         }
       } catch (error) {
@@ -91,10 +95,16 @@ const FooterArea = ({ className, onSubscribe }) => {
     return () => controller.abort();
   }, []);
 
+  /* Newsletter Submission */
+
   const submitHandler = async (e) => {
     e.preventDefault();
 
-    if (!email.trim() || !onSubscribe || submitting) {
+    if (
+      !email.trim() ||
+      typeof onSubscribe !== "function" ||
+      submitting
+    ) {
       return;
     }
 
@@ -107,7 +117,9 @@ const FooterArea = ({ className, onSubscribe }) => {
 
       setMessage("Thank you for subscribing!");
       setEmail("");
-    } catch {
+    } catch (error) {
+      console.error("Subscription error:", error);
+
       setSubscribeError(true);
       setMessage("Unable to subscribe. Please try again.");
     } finally {
@@ -115,12 +127,18 @@ const FooterArea = ({ className, onSubscribe }) => {
     }
   };
 
+  /* Website Name */
+
   const siteName =
     siteSetting?.siteName || "Hindustan TV Live";
 
-  const footerLogo = getImageUrl(
-    siteSetting?.footerLogo || siteSetting?.headerLogo
-  );
+  /* Footer Logo */
+
+  const footerLogo =
+    getImageUrl(siteSetting?.footerLogo) ||
+    getImageUrl(siteSetting?.headerLogo);
+
+  /* Dynamic Social Media Links */
 
   const socialLinks = [
     {
@@ -159,9 +177,14 @@ const FooterArea = ({ className, onSubscribe }) => {
         <div className="professional-footer-main">
           <div className="row">
 
-            {/* Brand Information */}
-            <div className="col-lg-4 col-md-6">
+            {/* =====================================
+                BRAND INFORMATION
+            ===================================== */}
+
+            <div className="col-lg-4 col-md-6 col-12">
               <div className="professional-footer-widget">
+
+                {/* Website Logo */}
 
                 <Link
                   to="/"
@@ -181,13 +204,17 @@ const FooterArea = ({ className, onSubscribe }) => {
                   )}
                 </Link>
 
+                {/* Website Description */}
+
                 <p className="footer-description">
-                  Stay informed with the latest news, breaking
-                  updates, politics, business, entertainment,
-                  sports and stories that matter to you.
+                  Stay informed with the latest news,
+                  breaking updates, politics, business,
+                  entertainment, sports and important
+                  stories from across India and the world.
                 </p>
 
-                {/* Social Media */}
+                {/* Social Media Icons */}
+
                 {socialLinks.length > 0 && (
                   <>
                     <h5 className="footer-social-heading">
@@ -205,7 +232,9 @@ const FooterArea = ({ className, onSubscribe }) => {
                             aria-label={social.name}
                             title={social.name}
                           >
-                            <FontAwesome name={social.icon} />
+                            <FontAwesome
+                              name={social.icon}
+                            />
                           </a>
                         </li>
                       ))}
@@ -216,14 +245,22 @@ const FooterArea = ({ className, onSubscribe }) => {
               </div>
             </div>
 
-            {/* News Categories */}
+            {/* =====================================
+                NEWS CATEGORIES
+            ===================================== */}
+
             <div className="col-lg-3 col-md-6 col-6">
               <div className="professional-footer-widget footer-categories">
+
                 <FooterNewsCategories />
+
               </div>
             </div>
 
-            {/* Quick Links */}
+            {/* =====================================
+                QUICK LINKS
+            ===================================== */}
+
             <div className="col-lg-2 col-md-6 col-6">
               <div className="professional-footer-widget">
 
@@ -244,15 +281,18 @@ const FooterArea = ({ className, onSubscribe }) => {
               </div>
             </div>
 
-            {/* Stay Connected */}
-            <div className="col-lg-3 col-md-6">
+            {/* =====================================
+                STAY CONNECTED
+            ===================================== */}
+
+            <div className="col-lg-3 col-md-6 col-12">
               <div className="professional-footer-widget">
 
                 <h4 className="professional-footer-title">
                   Stay Connected
                 </h4>
 
-                {onSubscribe ? (
+                {typeof onSubscribe === "function" ? (
                   <>
                     <p className="footer-description">
                       Subscribe to receive the latest news
@@ -265,12 +305,15 @@ const FooterArea = ({ className, onSubscribe }) => {
                     >
                       <input
                         type="email"
+                        name="email"
+                        autoComplete="email"
                         placeholder="Enter your email"
                         aria-label="Email address"
                         value={email}
                         onChange={(e) =>
                           setEmail(e.target.value)
                         }
+                        disabled={submitting}
                         required
                       />
 
@@ -298,9 +341,8 @@ const FooterArea = ({ className, onSubscribe }) => {
                 ) : (
                   <>
                     <p className="footer-description">
-                      Follow Hindustan TV Live for the latest
-                      headlines, exclusive reports and breaking
-                      news updates.
+                      Follow {siteName} for exclusive
+                      reports and breaking news updates.
                     </p>
 
                     {socialLinks.map((social) => (
@@ -310,9 +352,12 @@ const FooterArea = ({ className, onSubscribe }) => {
                         target="_blank"
                         rel="noopener noreferrer"
                         className="footer-connect-link"
+                        aria-label={`Follow us on ${social.name}`}
                       >
                         <FontAwesome name={social.icon} />
+
                         <span>{social.name}</span>
+
                         <FontAwesome name="angle-right" />
                       </a>
                     ))}
@@ -326,7 +371,10 @@ const FooterArea = ({ className, onSubscribe }) => {
         </div>
       </div>
 
-      {/* Copyright Section */}
+      {/* =====================================
+          COPYRIGHT SECTION
+      ===================================== */}
+
       <div className="professional-footer-bottom">
         <FooterCopyright />
       </div>
