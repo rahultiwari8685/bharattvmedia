@@ -100,7 +100,7 @@ const FooterArea = ({ className }) => {
                 </ul>
               </div>
             </div>
-            <div className="col-md-6 col-lg-4 offset-lg-2 align-self-center">
+            {/* <div className="col-md-6 col-lg-4 offset-lg-2 align-self-center">
               <div className="signup_form">
                 <form onSubmit={submitHandler}>
                   <input
@@ -116,12 +116,12 @@ const FooterArea = ({ className }) => {
                 </form>
                 <p>We hate spam as much as you do</p>
               </div>
-            </div>
+            </div> */}
           </div>
         </div>
-        <div className="border_white" />
-        <div className="space-40" />
-        <div className="row justify-content-center">
+        {/* <div className="border_white" />
+        <div className="space-40" /> */}
+        {/* <div className="row justify-content-center">
           <div className="col-lg-8">
             <div className="row">
               <div className="col-sm-6 col-lg">
@@ -234,7 +234,7 @@ const FooterArea = ({ className }) => {
           <div className="col-lg-4">
             <FooterMoreNews />
           </div>
-        </div>
+        </div> */}
       </div>
       <FooterCopyright />
     </div>
