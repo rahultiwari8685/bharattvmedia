@@ -12,6 +12,7 @@ import FooterNewsCategories from "../FooterNewsCategories";
 const FooterArea = ({ className }) => {
   const [email, setEmail] = useState("");
   const [siteSetting, setSiteSetting] = useState(null);
+
   const submitHandler = (e) => {
     e.preventDefault();
     setEmail("");
@@ -118,7 +119,7 @@ const FooterArea = ({ className }) => {
             </div>
           </div>
         </div>
-        {/* <div className="border_white" />
+        <div className="border_white" />
         <div className="space-40" />
         <div className="row justify-content-center">
           <div className="col-lg-8">
@@ -233,7 +234,7 @@ const FooterArea = ({ className }) => {
           <div className="col-lg-4">
             <FooterMoreNews />
           </div>
-        </div> */}
+        </div>
       </div>
       <FooterCopyright />
     </div>
