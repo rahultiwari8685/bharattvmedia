@@ -20,9 +20,6 @@
   min-width: 0;
 }
 
-/* ========================================
-   WEBSITE LOGO
-======================================== */
 
 .professional-footer-logo {
   display: inline-flex;
@@ -48,9 +45,7 @@
   line-height: 1.4;
 }
 
-/* ========================================
-   DESCRIPTION
-======================================== */
+
 
 .professional-footer .footer-description {
   color: #a7b2c3;
