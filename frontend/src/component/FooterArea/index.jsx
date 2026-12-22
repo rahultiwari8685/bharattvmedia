@@ -187,10 +187,6 @@ const FooterArea = ({ className, onSubscribe }) => {
         <div className="professional-footer-main">
           <div className="row">
 
-            {/* =====================================
-                BRAND INFORMATION
-            ===================================== */}
-
             <div className="col-lg-4 col-md-6 col-12">
               <div className="professional-footer-widget">
 
@@ -255,10 +251,6 @@ const FooterArea = ({ className, onSubscribe }) => {
               </div>
             </div>
 
-            {/* =====================================
-                NEWS CATEGORIES
-            ===================================== */}
-
             <div className="col-lg-3 col-md-6 col-6">
               <div className="professional-footer-widget footer-categories">
 
@@ -266,10 +258,6 @@ const FooterArea = ({ className, onSubscribe }) => {
 
               </div>
             </div>
-
-            {/* =====================================
-                QUICK LINKS
-            ===================================== */}
 
             <div className="col-lg-2 col-md-6 col-6">
               <div className="professional-footer-widget">
@@ -291,9 +279,6 @@ const FooterArea = ({ className, onSubscribe }) => {
               </div>
             </div>
 
-            {/* =====================================
-                STAY CONNECTED
-            ===================================== */}
 
             <div className="col-lg-3 col-md-6 col-12">
               <div className="professional-footer-widget">
@@ -380,10 +365,6 @@ const FooterArea = ({ className, onSubscribe }) => {
           </div>
         </div>
       </div>
-
-      {/* =====================================
-          COPYRIGHT SECTION
-      ===================================== */}
 
       <div className="professional-footer-bottom">
         <FooterCopyright />

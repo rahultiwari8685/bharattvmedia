@@ -1,47 +1,40 @@
-import React from "react";
-import { Link } from "react-router-dom";
 
-const quick_links = [
-  {
-    name: "About",
-    link: "/about",
-  },
-  {
-    name: "Advertise",
-    link: "/",
-  },
-  {
-    name: "Privacy & Policy",
-    link: "/",
-  },
-  {
-    name: "Contact Us",
-    link: "/contact",
-  },
-];
+import React from "react";
 
 const FooterCopyright = () => {
+  const currentYear = new Date().getFullYear();
+
   return (
-    <div className="copyright">
+    <div className="copyright footer-copyright">
       <div className="container">
-        <div className="row">
-          <div className="col-lg-6 align-self-center">
-            <p>&copy; Copyright 2026, All Rights Reserved</p>
+        <div className="row align-items-center">
+
+          {/* Copyright Information */}
+
+          <div className="col-lg-6 col-md-6 col-12">
+            <p className="copyright-text">
+              &copy; {currentYear}{" "}
+              <strong>Hindustan TV Live</strong>.
+              All Rights Reserved.
+            </p>
           </div>
-          <div className="col-lg-6 align-self-center">
-            <div className="copyright_menus text-right">
-              <div className="language" />
-              <div className="copyright_menu inline">
-                <ul>
-                  {quick_links.map((item, i) => (
-                    <li key={i}>
-                      <Link to={item.link}>{item.name}</Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+
+          {/* Developer Credit */}
+
+          <div className="col-lg-6 col-md-6 col-12">
+            <p className="developer-credit">
+              Designed &amp; Developed by{" "}
+              <a
+                href="https://techaiindia.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="TechAiIndia"
+              >
+                TechAiIndia
+              </a>
+            </p>
           </div>
+
         </div>
       </div>
     </div>
