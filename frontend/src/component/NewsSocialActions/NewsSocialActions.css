@@ -1,0 +1,246 @@
+
+/* ========================================
+   NEWS SOCIAL ACTIONS
+======================================== */
+
+.news-social-actions {
+  margin: 30px 0;
+  padding: 24px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: transparent;
+}
+
+.news-social-actions .news-social-title {
+  position: relative;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: inherit;
+  padding-bottom: 13px;
+  margin: 0 0 18px;
+}
+
+.news-social-title::after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  content: "";
+  width: 35px;
+  height: 3px;
+  background: #dc2626;
+  border-radius: 2px;
+}
+
+/* Share Buttons */
+
+.news-share-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+
+.news-social-actions .news-share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 14px;
+  color: #ffffff;
+  border: none;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.news-share-btn svg {
+  flex-shrink: 0;
+  font-size: 16px;
+}
+
+/* Platform Colours */
+
+.news-social-actions .facebook {
+  background: #1877f2;
+}
+
+.news-social-actions .whatsapp {
+  background: #168c45;
+}
+
+.news-social-actions .twitter {
+  background: #171717;
+}
+
+.news-social-actions .telegram {
+  background: #168ac2;
+}
+
+.news-social-actions .youtube {
+  background: #df0000;
+}
+
+.news-social-actions .instagram {
+  background: linear-gradient(
+    45deg,
+    #833ab4,
+    #c13584,
+    #e1306c
+  );
+}
+
+.news-social-actions .linkedin {
+  background: #0a66c2;
+}
+
+.news-social-actions .copy-link {
+  background: #475569;
+}
+
+/* Copy Status */
+
+.news-copy-message {
+  margin: 12px 0 0;
+  color: inherit;
+  font-size: 13px;
+}
+
+/* Follow Section */
+
+.news-follow-section {
+  border-top: 1px solid #e2e8f0;
+  margin-top: 24px;
+  padding-top: 22px;
+}
+
+.news-social-actions .news-follow-description {
+  color: inherit;
+  opacity: 0.8;
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 0 0 18px;
+}
+
+.news-follow-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.news-social-actions .news-follow-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 12px 16px;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 6px;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.news-follow-btn span {
+  flex: 1;
+}
+
+.follow-platform-icon {
+  flex-shrink: 0;
+  font-size: 21px;
+}
+
+.follow-arrow {
+  flex-shrink: 0;
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+/* Hover and Focus */
+
+.news-social-actions .news-share-btn:hover,
+.news-social-actions .news-follow-btn:hover {
+  opacity: 0.9;
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+.news-social-actions a:focus-visible,
+.news-social-actions button:focus-visible {
+  outline: 2px solid #dc2626;
+  outline-offset: 3px;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 767px) {
+  .news-social-actions {
+    margin: 22px 0;
+    padding: 16px;
+  }
+
+  .news-social-actions .news-social-title {
+    font-size: 17px;
+    margin-bottom: 14px;
+  }
+
+  .news-share-buttons {
+    gap: 7px;
+  }
+
+  .news-social-actions .news-share-btn {
+    font-size: 12px;
+    padding: 9px 10px;
+    min-height: 40px;
+  }
+
+  .news-follow-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .news-social-actions .news-follow-btn {
+    font-size: 12px;
+    gap: 8px;
+    min-height: 46px;
+    padding: 10px;
+  }
+
+  .follow-platform-icon {
+    font-size: 17px;
+  }
+
+  .follow-arrow {
+    font-size: 9px;
+  }
+
+  .news-social-actions .news-follow-description {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 360px) {
+  .news-follow-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .news-social-actions .news-share-btn,
+  .news-social-actions .news-follow-btn {
+    transition: none;
+    transform: none;
+  }
+}
+
+.news-social-actions .news-follow-section:first-child {
+  border-top: none;
+  margin-top: 0;
+  padding-top: 0;
+}

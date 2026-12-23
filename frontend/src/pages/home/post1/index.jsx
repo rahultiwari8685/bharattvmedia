@@ -25,7 +25,7 @@ import MostShareWidget from "../../../component/MostShareWidget";
 import FollowUs from "../../../component/FollowUs";
 import BannerSection from "../../../component/BannerSection";
 import PostOnePagination from "../../../component/PostOnePagination";
-
+import NewsSocialActions from "../../../component/NewsSocialActions";
 // images
 import banner2 from "../../../assets/img/ad/ad-2.jpg";
 import big2 from "../../../assets/img/post-thumb-4.png";
@@ -306,8 +306,8 @@ function Post1() {
                   news.thumbnail
                     ? `${API}/uploads/images/${news.thumbnail}`
                     : `https://img.youtube.com/vi/${getYoutubeId(
-                        news.youtubeUrl,
-                      )}/hqdefault.jpg`
+                      news.youtubeUrl,
+                    )}/hqdefault.jpg`
                 }
                 alt={news.title}
               />
@@ -317,6 +317,13 @@ function Post1() {
                 dangerouslySetInnerHTML={{
                   __html: cleanContent,
                 }}
+              />
+
+              {/* Follow Hindustan TV Live */}
+
+              <NewsSocialActions
+                title={news.title}
+                showShare={false}
               />
 
               <div className="tags">
