@@ -25,12 +25,9 @@ const WidgetTrendingNews = ({ dark }) => {
 
   const getTrendingNews = async () => {
     try {
-      const res = await fetch(`${API}/api/news/trending?limit=4`);
+      const res = await fetch(`${API}/api/news/trending?limit=10`);
       const data = await res.json();
 
-      // if (data.status) {
-      //   setNews(data.data);
-      // }
 
       if (data.status) {
         const videoPosts = data.data.filter((item) => item.videoType === 2);
@@ -51,7 +48,6 @@ const WidgetTrendingNews = ({ dark }) => {
     <div className="trending_widget mb30">
       <h2 className="widget-title">Trending News</h2>
 
-      {/* First Big News */}
 
       <div className="single_post post_type3">
         <div className="post_img">
@@ -96,7 +92,6 @@ const WidgetTrendingNews = ({ dark }) => {
         </div>
       </div>
 
-      {/* Remaining News */}
 
       {otherNews.map((item) => (
         <div key={item._id}>
