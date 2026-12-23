@@ -60,16 +60,16 @@ function About() {
   };
   return (
     <>
-      <BreadCrumb className="shadow5" title="About Bharat TV Media">
+      <BreadCrumb className="shadow5" title="About Hindustan TV Live">
         <>
           <div className="space-50" />
           <div className="row">
             <div className="col-12">
               <div className="about_company">
-                <h2>Bharat TV Media</h2>
+                <h2>Hindustan TV Live</h2>
 
                 <p>
-                  Bharat TV Media is a digital Hindi news platform committed to
+                  Hindustan TV Live is a digital Hindi news platform committed to
                   delivering accurate, fast and unbiased news from India and
                   around the world.
                 </p>

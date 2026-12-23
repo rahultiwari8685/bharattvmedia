@@ -381,7 +381,7 @@ const SiteSetting = () => {
             <CCol md={12}>
               <CFormInput
                 label="Copyright"
-                placeholder="© 2026 Bharat TV Media. All Rights Reserved."
+                placeholder="© 2026 Hindustan TV Live. All Rights Reserved."
                 {...register('copyright')}
               />
             </CCol>

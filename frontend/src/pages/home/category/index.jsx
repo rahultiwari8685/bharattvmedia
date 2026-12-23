@@ -123,8 +123,6 @@
 // export default Category;
 
 
-
-
 import React, { useState, useEffect } from "react";
 import {
   useParams,
@@ -275,7 +273,6 @@ function Category() {
     return () => controller.abort();
 }, [categorySlug, location.pathname, refreshKey]);
 
-  /* Loading */
 
   if (!result || result.routeSlug !== categorySlug) {
     return (
@@ -292,13 +289,11 @@ function Category() {
     );
   }
 
-  /* Category Not Found */
 
   if (result.status === "not-found") {
     return <Navigate to="/404" replace />;
   }
 
-  /* Redirect Old Category URL */
 
   if (result.status === "redirect") {
     return (
@@ -315,7 +310,6 @@ function Category() {
     );
   }
 
-  /* Error Handling */
 
   if (result.status === "error") {
     return (
@@ -343,13 +337,10 @@ function Category() {
 
   return (
     <>
-      <BreadCrumb title={categoryName} />
 
       <div className="archives padding-top-30">
         <div className="container">
           <div className="row">
-
-            {/* Main News Section */}
 
             <div className="col-md-6 col-lg-8">
 
@@ -377,8 +368,6 @@ function Category() {
               )}
 
             </div>
-
-            {/* Sidebar */}
 
             <div className="col-md-6 col-lg-4">
               <WidgetTab
