@@ -202,32 +202,10 @@ function Post1() {
 
                     <Link to="#">{news.author?.name || "Admin"}</Link>
 
-                    {/* <ul>
-                      <li>
-                        <Link to="#">
-                          {new Date(news.createdAt).toLocaleDateString(
-                            "en-IN",
-                            {
-                              day: "numeric",
-                              month: "long",
-                              year: "numeric",
-                            },
-                          )}
-                        </Link>
-                      </li>
-
-                      <li>
-                        Updated{" "}
-                        {new Date(news.updatedAt).toLocaleTimeString("en-IN", {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </li>
-                    </ul> */}
                   </div>
                 </div>
                 <div className="col-lg-8 ">
-                  <div className="d-flex gap-2 flex-right">
+                  <div className="d-flex gap-5 flex-right">
                     <FacebookShareButton
                       url={shareUrl}
                       quote={shareTitle}
@@ -261,22 +239,6 @@ function Post1() {
                       <TelegramIcon size={42} round />
                     </TelegramShareButton>
 
-                    <LinkedinShareButton
-                      url={shareUrl}
-                      title={shareTitle}
-                      onClick={increaseShare}
-                      summary={news.subtitle}
-                    >
-                      <LinkedinIcon size={42} round />
-                    </LinkedinShareButton>
-
-                    <RedditShareButton
-                      url={shareUrl}
-                      title={shareTitle}
-                      onClick={increaseShare}
-                    >
-                      <RedditIcon size={42} round />
-                    </RedditShareButton>
 
                     <EmailShareButton
                       url={shareUrl}
@@ -287,16 +249,6 @@ function Post1() {
                       <EmailIcon size={42} round />
                     </EmailShareButton>
 
-                    {/* <button
-                          className="btn btn-dark btn-sm"
-                          style={{ display: "inline-block", zIndex: 9999 }}
-                          onClick={() => {
-                            navigator.clipboard.writeText(shareUrl);
-                            alert("Link copied!");
-                          }}
-                        >
-                          Copy
-                        </button> */}
                   </div>
                 </div>
               </div>
@@ -318,8 +270,6 @@ function Post1() {
                   __html: cleanContent,
                 }}
               />
-
-              {/* Follow Hindustan TV Live */}
 
               <NewsSocialActions
                 title={news.title}
@@ -370,17 +320,13 @@ function Post1() {
                   </a>
                 )}
               </div>
-              {/* <MostShareWidget title="Most Share" /> */}
-              {/* <NewsLetter /> */}
             </div>
           </div>
         </div>
       </div>
-      {/* <div className="space-10" /> */}
+
       <OurBlogSection />
-      {/* <div className="space-10" /> */}
-      {/* <BlogComment /> */}
-      {/* <div className="space-10" /> */}
+
       <BannerSection />
 
       <style>{`
