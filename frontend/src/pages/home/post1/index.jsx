@@ -184,6 +184,8 @@ function Post1() {
                 {/* <p>{news.subtitle}</p> */}
               </div>
 
+                 <div className="space-40" />
+
               <div className="row">
                 <div className="col-lg-4 align-self-center">
                   <div className="author">
@@ -204,8 +206,9 @@ function Post1() {
 
                   </div>
                 </div>
+
                 <div className="col-lg-8 ">
-                  <div className="d-flex gap-5 flex-right">
+                <div className="d-flex flex-right article-share-buttons">
                     <FacebookShareButton
                       url={shareUrl}
                       quote={shareTitle}
@@ -363,6 +366,26 @@ function Post1() {
 
 .share-section button {
   flex: 0 0 auto;
+}
+
+
+.article-share-buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px !important;
+}
+
+.article-share-buttons > button {
+  flex: 0 0 auto;
+  margin: 0 !important;
+}
+
+@media (max-width: 767px) {
+  .article-share-buttons {
+    gap: 8px !important;
+    margin-top: 12px;
+  }
 }
 
 .share-section button{
