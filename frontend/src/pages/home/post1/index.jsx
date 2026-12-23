@@ -303,7 +303,7 @@ function Post1() {
               <PostOnePagination newsId={news._id} />
             </div>
             <div className="col-md-6 col-lg-4">
-              {/* <WidgetTab /> */}
+          
               <WidgetTab categoryId={news.categories?.[0]?._id} />
 
               <FollowUs title="Follow Us" />
@@ -323,7 +323,7 @@ function Post1() {
                   </a>
                 )}
               </div>
-              
+
               <WidgetTrendingNews />
             
             </div>

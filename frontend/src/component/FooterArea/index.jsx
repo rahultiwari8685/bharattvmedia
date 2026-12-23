@@ -335,10 +335,10 @@ const FooterArea = ({ className, onSubscribe }) => {
                   </>
                 ) : (
                   <>
-                    <p className="footer-description">
+                    {/* <p className="footer-description">
                       Follow {siteName} for exclusive
                       reports and breaking news updates.
-                    </p>
+                    </p> */}
 
                     {socialLinks.map((social) => (
                       <a

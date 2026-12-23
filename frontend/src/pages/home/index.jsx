@@ -20,6 +20,7 @@ import banner1 from "../../assets/img/ad/ad-1.png";
 import banner2 from "../../assets/img/ad/ad-2.jpg";
 import { Link } from "react-router-dom";
 import { businessNews, entertainments } from "../../data/entertainments";
+import WidgetTrendingNews from "../../component/WidgetTrendingNews";
 
 function Home() {
   const [entertainments, setEntertainments] = useState([]);
@@ -41,10 +42,6 @@ function Home() {
 
       const data = await res.json();
 
-      // if (data.status) {
-      //   setEntertainments(data.data);
-      // }
-
       if (data.status) {
         const videoPosts = data.data.filter((item) => item.videoType === 2);
 
@@ -63,9 +60,6 @@ function Home() {
 
       const data = await res.json();
 
-      // if (data.status) {
-      //   setBusinessNews(data.data);
-      // }
 
       if (data.status) {
         const videoPosts = data.data.filter((item) => item.videoType === 2);
@@ -103,14 +97,12 @@ function Home() {
   return (
     <>
       <PostCarousel className="fifth_bg" />
-      {/* <PostGallery className="fifth_bg" /> */}
-
-      {/* <MixCarousel className="half_bg1" /> */}
 
       <div className="entertrainments">
         <div className="container">
           <div className="row">
             <div className="col-lg-8">
+              
               <div className="row">
                 <div className="col-12">
                   <div className="heading">
@@ -118,7 +110,7 @@ function Home() {
                   </div>
                 </div>
               </div>
-              {/*CAROUSEL START*/}
+         
               <div className="entertrainment_carousel mb30">
                 <div className="entertrainment_item">
                   <div className="row justify-content-center">
@@ -126,7 +118,7 @@ function Home() {
                   </div>
                 </div>
               </div>
-              {/*CAROUSEL END*/}
+         
 
               <BusinessNews businessNews={businessNews} />
               <SportsNews />
@@ -152,12 +144,7 @@ function Home() {
                   <MostShareWidget title="Most share" />
                 </div>
                 <FollowUs title="Follow Us" />
-                {/* <div className="col-lg-12">
-                  <UpcomingMatches />
-                </div> */}
-                {/* <div className="col-lg-12">
-                  <NewsLetter />
-                </div> */}
+              
                 <div className="col-lg-12">
                   <div className="banner2 mb30">
                     {banners.sidebar && (
@@ -176,7 +163,7 @@ function Home() {
                   </div>
                 </div>
                 <div className="col-lg-12">
-                  <CategoriesWidget />
+                    <WidgetTrendingNews />
                 </div>
               </div>
             </div>
