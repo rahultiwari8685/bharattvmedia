@@ -89,6 +89,7 @@ export const adminNav = [
   },
 
 ]
+
 export const editorNav = [
   {
     component: CNavItem,
