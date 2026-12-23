@@ -275,13 +275,11 @@ const MainMenu = ({ className }) => {
     );
   };
 
-  /* SEO Friendly Category URL */
-
-  const getCategoryUrl = (category) => {
-    return `/category/${encodeURIComponent(
-      category.slug || category._id
-    )}`;
-  };
+const getCategoryUrl = (category) => {
+  return `/${encodeURIComponent(
+    category.slug || category._id
+  )}`;
+};
 
   return (
     <>

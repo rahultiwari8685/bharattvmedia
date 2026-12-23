@@ -41,7 +41,7 @@ const CategoriesWidget = () => {
         {categories.map((item) => (
           <li key={item._id}>
             <Link
-              to={`/category/${item._id}`}
+              to={`/${item.slug || item._id}`}
               style={{
                 backgroundImage: item.image
                   ? `url(${API}/uploads/categories/${item.image})`

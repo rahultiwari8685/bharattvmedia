@@ -200,8 +200,11 @@ function Category() {
         /* Step 3: Redirect Old ID-Based URL */
 
         if (
-          selectedCategory.slug &&
-          selectedCategory.slug !== categorySlug
+          location.pathname.toLowerCase().startsWith("/category/") ||
+          (
+            selectedCategory.slug &&
+            selectedCategory.slug !== categorySlug
+          )
         ) {
           setResult({
             routeSlug: categorySlug,
@@ -270,7 +273,7 @@ function Category() {
     fetchCategoryNews();
 
     return () => controller.abort();
-  }, [categorySlug, refreshKey]);
+}, [categorySlug, location.pathname, refreshKey]);
 
   /* Loading */
 
@@ -301,8 +304,8 @@ function Category() {
     return (
       <Navigate
         to={{
-          pathname: `/category/${encodeURIComponent(
-            result.category.slug
+          pathname: `/${encodeURIComponent(
+            result.category.slug || result.category._id
           )}`,
           search: location.search,
           hash: location.hash,

@@ -46,7 +46,7 @@
 //         path: "/:categorySlug/:slug",
 //         element: <Post1 />,
 //       },
-      
+
 //     ],
 //   },
 // ]);
@@ -87,8 +87,12 @@ const router = createBrowserRouter([
       },
 
       {
+        path: "/:categorySlug",
+        element: <Category key="category-page" />,
+      },
+      {
         path: "/category/:categorySlug",
-        element: <Category />,
+        element: <Category key="legacy-category-page" />,
       },
 
       {
