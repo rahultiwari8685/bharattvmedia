@@ -25,7 +25,7 @@ const WidgetTrendingNews = ({ dark }) => {
 
   const getTrendingNews = async () => {
     try {
-      const res = await fetch(`${API}/api/news/trending?limit=10`);
+      const res = await fetch(`${API}/api/news/trending?limit=5`);
       const data = await res.json();
 
 
